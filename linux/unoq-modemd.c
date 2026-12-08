@@ -1,3 +1,7 @@
+#ifndef UNOQ_UART_LEGACY
+#define UNOQ_UART_RDY
+#endif
+
 #include "uart_transport.h"
 
 #include <pty.h>
@@ -114,6 +118,15 @@ int main(int argc, char **argv)
     if (fcntl(master, F_SETFL, O_NONBLOCK) < 0)
         goto done;
 
+#ifdef UNOQ_UART_RDY
+    if (rdy_start()) {
+        fputs("RDY START: FAIL\n", stderr);
+        goto done;
+    }
+
+    puts("RDY START: PASS");
+#endif
+
     if (symlink(name, DEVICE)) {
         perror("symlink");
         goto done;
@@ -163,6 +176,19 @@ int main(int argc, char **argv)
     result = 0;
 
 done:
+#ifdef UNOQ_UART_RDY
+    if (rdy_fd >= 0) {
+        if (rdy_stop()) {
+            puts("RDY STOP: FAIL - recovery required");
+            result = 1;
+        } else {
+            puts("RDY STOP: PASS");
+        }
+    }
+
+    printf("RDY events: %u\n", rdy_events);
+#endif
+
     printf("UART TX bytes: %llu\n",
            (unsigned long long)tx_bytes);
     printf("UART RX bytes: %llu\n",

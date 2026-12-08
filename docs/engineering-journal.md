@@ -164,3 +164,26 @@ Final session statistics:
 
 Next steps: higher UART baud rate, RDY-driven SPI scheduling,
 session synchronization and congestion management.
+
+## v0.20.0 - High-speed UART and end-to-end LTE emulation
+
+- Increased UART speed to 921600 baud.
+- Enabled RDY-driven SPI transfers at 24 MHz.
+- Reproduced single-byte RX loss using both accelerated and legacy SPI.
+- Identified DMA buffer replacement as the likely failure window.
+- Enabled USART1 hardware FIFO.
+- Variable payload regression: 1024 blocks, 84133 bytes, zero mismatches.
+- Validated unrestricted HTTPS browsing from an iPad over USB Ethernet.
+- PPP session duration: 2.8 minutes.
+- UART TX, UART RX and verified relay bytes: 2421700 each.
+- SPI transactions: 155924.
+- Internal PPP RTT: 16.957 ms.
+- Public ICMP RTT: 27.924 ms.
+- RDY startup and shutdown passed.
+- Original USB networking restored successfully.
+- Fixed Arduino loader const qualifier and USB Kconfig warnings.
+- Archived historical builds after exhausting the home partition.
+
+The cumulative Arduino core patch supersedes the earlier UART DMA
+variant patch. Circular DMA, queue management, idle polling and
+automatic session synchronization remain future improvements.

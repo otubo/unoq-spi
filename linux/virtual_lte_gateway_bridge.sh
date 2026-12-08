@@ -167,7 +167,7 @@ NFT
 
 echo "=== STARTING MODEM TRANSPORT ==="
 
-"$W/unoq-modemd" "$SEQ" > "$D/modemd.log" 2>&1 &
+"${UNOQ_MODEMD:-$W/unoq-modemd}" "$SEQ" > "$D/modemd.log" 2>&1 &
 PD=$!
 
 for i in $(seq 1 50); do
@@ -331,7 +331,12 @@ echo "=========================================="
 i=0
 while true; do
     i=$((i + 1))
-    kill -0 "$PH" "$PA" "$PB" "$PR" "$PD"
+    for pid in "$PH" "$PA" "$PB" "$PR" "$PD"; do
+        if ! kill -0 "$pid" 2>/dev/null; then
+            echo "ERROR: Gateway process $pid terminated" >&2
+            exit 1
+        fi
+    done
 
     echo "=== GATEWAY COUNTERS: SAMPLE $i ==="
 

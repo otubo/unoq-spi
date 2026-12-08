@@ -1,3 +1,7 @@
+#ifndef UNOQ_UART_BAUD
+#define UNOQ_UART_BAUD 921600U
+#endif
+
 #pragma once
 
 #include <zephyr/drivers/uart.h>
@@ -112,8 +116,18 @@ static int uart_stream_init()
 
     atomic_set(&uart_owned, 1);
 
-    rc = uart_rx_enable(
-        uart_dev, uart_dma_rx[0], UART_CHUNK, 2000);
+    struct uart_config stream_config = {};
+
+    rc = uart_config_get(uart_dev, &stream_config);
+    if (rc == 0) {
+        stream_config.baudrate = UNOQ_UART_BAUD;
+        rc = uart_configure(uart_dev, &stream_config);
+    }
+
+    if (rc == 0) {
+        rc = uart_rx_enable(
+            uart_dev, uart_dma_rx[0], UART_CHUNK, 2000);
+    }
 
     if (rc)
         atomic_set(&uart_fault, rc);

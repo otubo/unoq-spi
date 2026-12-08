@@ -31,6 +31,10 @@ static uint32_t crc32(const uint8_t *p, size_t len)
     return crc ^ 0xffffffffu;
 }
 
+#ifdef UNOQ_UART_RDY
+#include "uart_rdy.h"
+#endif
+
 static int exchange(const uint8_t *data, size_t len,
                     uint8_t *received)
 {
@@ -66,7 +70,16 @@ static int exchange(const uint8_t *data, size_t len,
     };
 
     for (int attempt = 0; attempt < 10; attempt++) {
+#ifdef UNOQ_UART_RDY
+        tr.speed_hz = 24000000;
+
+        if (rdy_wait()) {
+            fputs("RDY synchronization failure\n", stderr);
+            return -1;
+        }
+#else
         usleep(10000);
+#endif
 
         if (ioctl(fd, SPI_IOC_MESSAGE(1), &tr) != N) {
             perror("SPI transfer");
@@ -102,6 +115,11 @@ static int exchange(const uint8_t *data, size_t len,
 
         size_t count = plen - 12;
         memcpy(received, rx + 32, count);
+
+#ifdef UNOQ_UART_RDY
+        if (len)
+            usleep(3000);
+#endif
 
         seq++;
         return (int)count;
