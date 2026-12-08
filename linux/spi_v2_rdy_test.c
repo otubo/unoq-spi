@@ -194,7 +194,10 @@ int main(int argc, char **argv)
     struct timespec start, finish;
     const int stall_test = getenv("UNOQ_RDY_STALL_TEST") != NULL;
     unsigned int stalls = 0;
-    const int crc_test = getenv("UNOQ_RDY_CRC_TEST") != NULL;
+    const int internal_crc_test =
+        getenv("UNOQ_RDY_INTERNAL_CRC_TEST") != NULL;
+    const int crc_test =
+        getenv("UNOQ_RDY_CRC_TEST") != NULL || internal_crc_test;
     unsigned int faults = 0;
     int chip = open("/dev/gpiochip1", O_RDONLY);
     if (chip < 0)
@@ -459,7 +462,15 @@ int main(int argc, char **argv)
 
             memcpy(saved, tx, N);
 
-            switch (faults % 5) {
+            if (internal_crc_test) {
+                if (faults % 2 == 0) {
+                    fault = "dma-reload-failure";
+                    control_payload(0x73, "FAIL");
+                } else {
+                    fault = "dma-completion-lost";
+                    control_payload(0x74, "DROP");
+                }
+            } else switch (faults % 5) {
             case 0:
                 fault = "magic";
                 tx[0] ^= 1;
@@ -508,7 +519,10 @@ int main(int argc, char **argv)
             check(rx[3] == 0 && rx[4] == 0xfe &&
                   rx[6] == 0 && rx[7] == 0,
                   "Expected CRC rejection response");
-            puts("Corrupted frame rejected: PASS");
+            if (internal_crc_test)
+                puts("Internal CRC failure recovered: PASS");
+            else
+                puts("Corrupted frame rejected: PASS");
         } else if (memcmp(rx, previous, N) != 0) {
             fprintf(stderr, "FAIL: echo mismatch at frame %u\n", i);
             return EXIT_FAILURE;
