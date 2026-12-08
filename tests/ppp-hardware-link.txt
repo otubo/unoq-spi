@@ -1,0 +1,113 @@
+Peer A serial: /dev/pts/4
+Peer B serial: /dev/pts/5
+=== WAITING FOR LCP AND IPCP ===
+=== PPP INTERFACES ===
+2: ppp0: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 3
+    inet 10.203.0.1 peer 10.203.0.2/32 scope global ppp0
+       valid_lft forever preferred_lft forever
+2: ppp0: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 3
+    inet 10.203.0.2 peer 10.203.0.1/32 scope global ppp0
+       valid_lft forever preferred_lft forever
+=== PPP ROUTES ===
+10.203.0.2 dev ppp0 proto kernel scope link src 10.203.0.1
+10.203.0.1 dev ppp0 proto kernel scope link src 10.203.0.2
+=== PING A -> B ===
+PING 10.203.0.2 (10.203.0.2) 256(284) bytes of data.
+264 bytes from 10.203.0.2: icmp_seq=1 ttl=64 time=300 ms
+264 bytes from 10.203.0.2: icmp_seq=2 ttl=64 time=317 ms
+264 bytes from 10.203.0.2: icmp_seq=3 ttl=64 time=306 ms
+264 bytes from 10.203.0.2: icmp_seq=4 ttl=64 time=296 ms
+264 bytes from 10.203.0.2: icmp_seq=5 ttl=64 time=314 ms
+
+--- 10.203.0.2 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4001ms
+rtt min/avg/max/mdev = 296.406/306.566/316.762/7.835 ms
+=== PING B -> A ===
+PING 10.203.0.1 (10.203.0.1) 256(284) bytes of data.
+264 bytes from 10.203.0.1: icmp_seq=1 ttl=64 time=307 ms
+264 bytes from 10.203.0.1: icmp_seq=2 ttl=64 time=296 ms
+264 bytes from 10.203.0.1: icmp_seq=3 ttl=64 time=312 ms
+264 bytes from 10.203.0.1: icmp_seq=4 ttl=64 time=302 ms
+264 bytes from 10.203.0.1: icmp_seq=5 ttl=64 time=318 ms
+
+--- 10.203.0.1 ping statistics ---
+5 packets transmitted, 5 received, 0% packet loss, time 4005ms
+rtt min/avg/max/mdev = 296.271/306.849/317.575/7.490 ms
+=== PPP OVER HARDWARE: PASS ===
+=== CLEANUP ===
+=== modemd.log ===
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 120
+UNOQ MODEM DAEMON: READY
+UART TX bytes: 6106
+UART RX bytes: 6106
+SPI transactions: 748
+Pipeline/retries: 374
+Next sequence: 494
+=== ppp-a.log ===
+using channel 1
+Using interface ppp0
+Connect: ppp0 <--> /dev/pts/4
+sent [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0x9db95d41> <pcomp> <accomp>]
+rcvd [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0x185af340> <pcomp> <accomp>]
+sent [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0x185af340> <pcomp> <accomp>]
+rcvd [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0x9db95d41> <pcomp> <accomp>]
+sent [LCP EchoReq id=0x0 magic=0x9db95d41]
+kernel does not support PPP filtering
+sent [IPCP ConfReq id=0x1 <addr 10.203.0.1>]
+rcvd [LCP EchoReq id=0x0 magic=0x185af340]
+sent [LCP EchoRep id=0x0 magic=0x9db95d41]
+rcvd [IPCP ConfReq id=0x1 <addr 10.203.0.2>]
+sent [IPCP ConfAck id=0x1 <addr 10.203.0.2>]
+rcvd [LCP EchoRep id=0x0 magic=0x185af340]
+rcvd [IPCP ConfAck id=0x1 <addr 10.203.0.1>]
+Script /etc/ppp/ip-pre-up started (pid 1788)
+Script /etc/ppp/ip-pre-up finished (pid 1788), status = 0x0
+local  IP address 10.203.0.1
+remote IP address 10.203.0.2
+Script /bin/true started (pid 1791)
+Script /bin/true finished (pid 1791), status = 0x0
+Terminating on signal 15
+Connect time 0.2 minutes.
+Sent 2840 bytes, received 2840 bytes.
+Script /bin/true started (pid 1807)
+sent [LCP TermReq id=0x2 "User request"]
+Modem hangup
+Connection terminated.
+Script /bin/true finished (pid 1807), status = 0x0
+=== ppp-b.log ===
+using channel 1
+Using interface ppp0
+Connect: ppp0 <--> /dev/pts/5
+sent [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0x185af340> <pcomp> <accomp>]
+rcvd [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0x9db95d41> <pcomp> <accomp>]
+sent [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0x9db95d41> <pcomp> <accomp>]
+rcvd [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0x185af340> <pcomp> <accomp>]
+sent [LCP EchoReq id=0x0 magic=0x185af340]
+kernel does not support PPP filtering
+sent [IPCP ConfReq id=0x1 <addr 10.203.0.2>]
+rcvd [LCP EchoReq id=0x0 magic=0x9db95d41]
+sent [LCP EchoRep id=0x0 magic=0x185af340]
+rcvd [IPCP ConfReq id=0x1 <addr 10.203.0.1>]
+sent [IPCP ConfAck id=0x1 <addr 10.203.0.1>]
+rcvd [LCP EchoRep id=0x0 magic=0x9db95d41]
+rcvd [IPCP ConfAck id=0x1 <addr 10.203.0.2>]
+Script /etc/ppp/ip-pre-up started (pid 1792)
+Script /etc/ppp/ip-pre-up finished (pid 1792), status = 0x0
+local  IP address 10.203.0.2
+remote IP address 10.203.0.1
+Script /bin/true started (pid 1795)
+Script /bin/true finished (pid 1795), status = 0x0
+Terminating on signal 15
+Connect time 0.2 minutes.
+Sent 2840 bytes, received 2840 bytes.
+Script /bin/true started (pid 1806)
+sent [LCP TermReq id=0x2 "User request"]
+Modem hangup
+Connection terminated.
+Script /bin/true finished (pid 1806), status = 0x0
+=== relay.log ===
+PPP HARDWARE RELAY: READY
+PPP A -> B hardware bytes: 3053
+PPP B -> A hardware bytes: 3053
+Total hardware bytes: 6106

@@ -97,3 +97,15 @@ Kernel source commit:
 - Verify zero data corruption or duplication.
 - Achieve 74040 bit/s application payload throughput.
 - Complete 116 SPI transactions in the test.
+
+## PPP over physical SPI UART transport
+
+- Establish two independent Linux network namespaces.
+- Negotiate PPP LCP and IPCP using the external kernel modules.
+- Transport real PPP traffic through the Qualcomm SPI controller,
+  STM32 SPI DMA, USART1 DMA and physical TX/RX loopback.
+- Verify 10 ICMP packets with zero packet loss.
+- Verify 6106 serial bytes through 748 SPI transactions.
+- Observe mean round-trip latency of approximately 306.7 ms.
+- Confirm PPP filtering is unavailable but basic PPP works.
+- Complete the experiment without replacing the Linux kernel.
