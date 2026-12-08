@@ -4,3 +4,10 @@
 *.bin
 /linux/spi_bench
 /linux/spi_diag
+*.ko
+*.mod
+*.mod.c
+*.cmd
+Module.symvers
+modules.order
+.tmp_versions/
