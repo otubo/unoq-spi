@@ -1,0 +1,60 @@
+
+=== CLOCK: 16000000 Hz ===
+Frame size:  1000 bytes
+Clock:       16000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     6.226 s
+Throughput:  1568.52 KiB/s
+Bitrate:     12.849 Mbps
+
+=== CLOCK: 18000000 Hz ===
+Frame size:  1000 bytes
+Clock:       18000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     5.883 s
+Throughput:  1659.86 KiB/s
+Bitrate:     13.598 Mbps
+
+=== CLOCK: 20000000 Hz ===
+Frame size:  1000 bytes
+Clock:       20000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     5.217 s
+Throughput:  1871.93 KiB/s
+Bitrate:     15.335 Mbps
+
+=== CLOCK: 22000000 Hz ===
+Frame size:  1000 bytes
+Clock:       22000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     4.981 s
+Throughput:  1960.50 KiB/s
+Bitrate:     16.060 Mbps
+
+=== CLOCK: 24000000 Hz ===
+Frame size:  1000 bytes
+Clock:       24000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     4.541 s
+Throughput:  2150.45 KiB/s
+Bitrate:     17.616 Mbps
+
+=== RECOVERY AT 16 MHz ===
+Frame size:  1000 bytes
+Clock:       16000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     6.228 s
+Throughput:  1567.90 KiB/s
+Bitrate:     12.844 Mbps
