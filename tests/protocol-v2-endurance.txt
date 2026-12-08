@@ -1,0 +1,11 @@
+=== PROTOCOL V2 ENDURANCE ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              0 us
+Passed:           100000/100000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          82.597 s
+Payload bitrate:  14.528 Mbps
