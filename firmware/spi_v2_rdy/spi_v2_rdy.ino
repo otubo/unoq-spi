@@ -1,3 +1,5 @@
+#include <zephyr/kernel.h>
+#include <zephyr/sys/atomic.h>
 #include <zephyr/drivers/gpio.h>
 // SPDX-License-Identifier: GPL-2.0
 
@@ -63,8 +65,35 @@ static const struct gpio_dt_spec rdy_gpio =
     GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), control_gpios, 0);
 static bool rdy_active = false;
 
+#ifdef UNOQ_RDY_MCU_STRESS
+K_THREAD_STACK_DEFINE(stress_stack, 2048);
+static struct k_thread stress_thread;
+static atomic_t stress_active;
+static atomic_t stress_iterations;
+
+static void stress_worker(void *, void *, void *)
+{
+    while (true) {
+        k_busy_wait(250);
+
+        if (atomic_get(&stress_active))
+            atomic_inc(&stress_iterations);
+
+        k_sleep(K_MSEC(1));
+    }
+}
+#endif
+
+
 void setup()
 {
+#ifdef UNOQ_RDY_MCU_STRESS
+    k_thread_create(&stress_thread, stress_stack,
+                    K_THREAD_STACK_SIZEOF(stress_stack),
+                    stress_worker, nullptr, nullptr, nullptr,
+                    K_PRIO_PREEMPT(0), 0, K_NO_WAIT);
+#endif
+
     control_frame(0);
 
     cfg.frequency = 1000000;
@@ -115,6 +144,11 @@ void loop()
                 return;
             }
             rdy_active = true;
+#ifdef UNOQ_RDY_MCU_STRESS
+            atomic_set(&stress_iterations, 0);
+            atomic_set(&stress_active, 1);
+#endif
+
         }
         if (rdy_active &&
             frame[3] == 0 &&
@@ -128,7 +162,32 @@ void loop()
                 continue;
             }
             rdy_active = false;
+#ifdef UNOQ_RDY_MCU_STRESS
+            atomic_set(&stress_active, 0);
+#endif
+
         }
+#ifdef UNOQ_RDY_MCU_STRESS
+        if (!rdy_active &&
+            frame[3] == 0 &&
+            frame[4] == 0x72 &&
+            frame[6] == 4 &&
+            frame[7] == 0 &&
+            memcmp(frame + 20, "LOAD", 4) == 0) {
+            uint32_t count = (uint32_t)atomic_get(&stress_iterations);
+            uint8_t payload[4];
+            for (unsigned int i = 0; i < 4; i++)
+                payload[i] = (uint8_t)(count >> (8 * i));
+
+            struct unoq_v2_meta m = {};
+            m.channel = UNOQ_V2_CONTROL;
+            m.opcode = 0x72;
+            unoq_v2_encode(
+                static_cast<uint8_t *>(tbuf.buf),
+                N, &m, payload, sizeof(payload));
+            continue;
+        }
+#endif
         tbuf.buf = rbuf.buf;
         rbuf.buf = tmp;
     }

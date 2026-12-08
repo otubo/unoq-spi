@@ -414,6 +414,37 @@ int main(int argc, char **argv)
     puts("DISABLE_RDY echo: PASS");
     puts("Legacy mode: PASS");
     puts("RDY session closed: PASS");
+
+    if (getenv("UNOQ_RDY_MCU_STRESS_TEST")) {
+        puts("=== MCU STRESS STATISTICS ===");
+        memcpy(previous, tx, N);
+        control_payload(0x72, "LOAD");
+        exchange(spi);
+        check(memcmp(rx, previous, N) == 0,
+              "Legacy PING echo mismatch");
+        check(poll(&idle, 1, 20) == 0,
+              "Unexpected RDY during LOAD query");
+        control_payload(0, "PING");
+        exchange(spi);
+        check(unoq_v2_validate(rx, N) == UNOQ_V2_OK,
+              "Invalid MCU statistics CRC");
+        check(rx[3] == 0 && rx[4] == 0x72 &&
+              rx[6] == 4 && rx[7] == 0,
+              "Invalid MCU statistics response");
+
+        uint32_t iterations = 0;
+        for (unsigned int i = 0; i < 4; i++)
+            iterations |= (uint32_t)rx[20 + i] << (8 * i);
+
+        printf("MCU stress iterations: %u\n", iterations);
+        printf("MCU nominal busy time: %.3f s\n",
+               iterations * 250.0 / 1e6);
+        check(iterations > 0, "MCU worker did not run");
+        check(poll(&idle, 1, 20) == 0,
+              "Unexpected RDY after LOAD query");
+        puts("MCU CONCURRENT WORKER: PASS");
+    }
+
     printf("Injected scheduling stalls: %u\n", stalls);
     printf("Corrupted frames rejected: %u\n", faults);
     puts("RDY HANDSHAKE: PASS");
