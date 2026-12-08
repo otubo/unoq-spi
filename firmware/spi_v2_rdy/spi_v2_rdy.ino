@@ -116,6 +116,19 @@ void loop()
             }
             rdy_active = true;
         }
+        if (rdy_active &&
+            frame[3] == 0 &&
+            frame[4] == 0x71 &&
+            frame[6] == 4 &&
+            frame[7] == 0 &&
+            memcmp(frame + 20, "RDY0", 4) == 0) {
+            if (gpio_pin_configure_dt(&rdy_gpio,
+                                     GPIO_INPUT | GPIO_PULL_DOWN) != 0) {
+                control_frame(0xfd);
+                continue;
+            }
+            rdy_active = false;
+        }
         tbuf.buf = rbuf.buf;
         rbuf.buf = tmp;
     }

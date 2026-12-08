@@ -193,6 +193,45 @@ int main(int argc, char **argv)
            elapsed * 1e6 / (frames + 1));
     printf("RDY events: %u\n", frames + 1);
     printf("Payload frames verified: %u/%u\n", frames, frames);
+    puts("=== DISABLE_RDY ===");
+    wait_ready(req.fd, frames + 2);
+    memset(tx, 0, N);
+    tx[0] = 0x55;
+    tx[1] = 0x51;
+    tx[2] = 2;
+    tx[4] = 0x71;
+    tx[6] = 4;
+    memcpy(tx + 20, "RDY0", 4);
+    seal();
+    exchange(spi);
+    check(memcmp(rx, previous, N) == 0,
+          "Final payload echo mismatch");
+    memcpy(previous, tx, N);
+    struct pollfd idle = {
+        .fd = req.fd,
+        .events = POLLIN,
+    };
+    check(poll(&idle, 1, 20) == 0,
+          "Unexpected RDY event after disable");
+    if (ioctl(req.fd, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("GPIO disabled state");
+    check(!(values.bits & 1), "RDY still asserted");
+    speed_hz = 4000000;
+    memset(tx, 0, N);
+    tx[0] = 0x55;
+    tx[1] = 0x51;
+    tx[2] = 2;
+    tx[6] = 4;
+    memcpy(tx + 20, "PING", 4);
+    seal();
+    exchange(spi);
+    check(memcmp(rx, previous, N) == 0,
+          "DISABLE_RDY echo mismatch");
+    check(poll(&idle, 1, 20) == 0,
+          "Unexpected RDY event in legacy mode");
+    puts("DISABLE_RDY echo: PASS");
+    puts("Legacy mode: PASS");
+    puts("RDY session closed: PASS");
     puts("RDY HANDSHAKE: PASS");
 
     close(spi);
