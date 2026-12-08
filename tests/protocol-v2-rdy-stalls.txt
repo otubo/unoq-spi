@@ -1,0 +1,38 @@
+=== RDY SCHEDULING STALL TEST ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+INJECT: frame=0 phase=before-event delay=100ms
+ENABLE_RDY echo: PASS
+INJECT: frame=499 phase=before-transfer delay=100ms
+INJECT: frame=997 phase=before-event delay=100ms
+INJECT: frame=1496 phase=before-transfer delay=100ms
+INJECT: frame=1994 phase=before-event delay=100ms
+INJECT: frame=2493 phase=before-transfer delay=100ms
+INJECT: frame=2991 phase=before-event delay=100ms
+INJECT: frame=3490 phase=before-transfer delay=100ms
+INJECT: frame=3988 phase=before-event delay=100ms
+INJECT: frame=4487 phase=before-transfer delay=100ms
+INJECT: frame=4985 phase=before-event delay=100ms
+INJECT: frame=5484 phase=before-transfer delay=100ms
+INJECT: frame=5982 phase=before-event delay=100ms
+INJECT: frame=6481 phase=before-transfer delay=100ms
+INJECT: frame=6979 phase=before-event delay=100ms
+INJECT: frame=7478 phase=before-transfer delay=100ms
+INJECT: frame=7976 phase=before-event delay=100ms
+INJECT: frame=8475 phase=before-transfer delay=100ms
+INJECT: frame=8973 phase=before-event delay=100ms
+INJECT: frame=9472 phase=before-transfer delay=100ms
+INJECT: frame=9970 phase=before-event delay=100ms
+Elapsed: 9.668312 s
+Payload bitrate: 12.412 Mbps
+Mean transaction time: 966.735 us
+RDY events: 10001
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 21
+RDY HANDSHAKE: PASS
+=== SCHEDULING STALL TEST: PASS ===

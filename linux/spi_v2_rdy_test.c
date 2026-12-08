@@ -84,6 +84,23 @@ static void wait_ready(int fd, uint32_t expected)
     check(values.bits & 1, "RDY not asserted");
 }
 
+static void inject_stall(uint32_t frame, const char *phase)
+{
+    struct timespec delay = {
+        .tv_sec = 0,
+        .tv_nsec = 100000000,
+    };
+
+    printf("INJECT: frame=%u phase=%s delay=100ms\n",
+           frame, phase);
+    fflush(stdout);
+
+    while (nanosleep(&delay, &delay) < 0) {
+        if (errno != EINTR)
+            fail("Injected delay");
+    }
+}
+
 int main(int argc, char **argv)
 {
     check(argc == 3, "Usage: spi_v2_rdy_test <Hz> <frames>");
@@ -98,6 +115,8 @@ int main(int argc, char **argv)
           count <= 1000000, "Invalid frame count");
     uint32_t frames = (uint32_t)count;
     struct timespec start, finish;
+    const int stall_test = getenv("UNOQ_RDY_STALL_TEST") != NULL;
+    unsigned int stalls = 0;
     int chip = open("/dev/gpiochip1", O_RDONLY);
     if (chip < 0)
         fail("GPIO chip");
@@ -154,7 +173,17 @@ int main(int argc, char **argv)
     check(clock_gettime(CLOCK_MONOTONIC, &start) == 0,
           "Start clock");
     for (uint32_t i = 0; i <= frames; i++) {
+        if (stall_test && i % 997 == 0) {
+            inject_stall(i, "before-event");
+            stalls++;
+        }
+
         wait_ready(req.fd, i + 1);
+
+        if (stall_test && i % 997 == 499) {
+            inject_stall(i, "before-transfer");
+            stalls++;
+        }
 
         memset(tx, 0, N);
         tx[0] = 0x55;
@@ -232,6 +261,7 @@ int main(int argc, char **argv)
     puts("DISABLE_RDY echo: PASS");
     puts("Legacy mode: PASS");
     puts("RDY session closed: PASS");
+    printf("Injected scheduling stalls: %u\n", stalls);
     puts("RDY HANDSHAKE: PASS");
 
     close(spi);
