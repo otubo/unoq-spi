@@ -3,6 +3,7 @@
 #include <linux/gpio.h>
 #include <linux/spi/spidev.h>
 #include <poll.h>
+#include <signal.h>
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -101,6 +102,82 @@ static void inject_stall(uint32_t frame, const char *phase)
     }
 }
 
+static void inject_crash(const char *phase)
+{
+    printf("INJECT: SIGKILL phase=%s\n", phase);
+    fflush(stdout);
+    raise(SIGKILL);
+    _exit(127);
+}
+
+static void control_payload(uint8_t opcode, const char *payload)
+{
+    memset(tx, 0, N);
+    tx[0] = 0x55;
+    tx[1] = 0x51;
+    tx[2] = 2;
+    tx[4] = opcode;
+    tx[6] = 4;
+    memcpy(tx + 20, payload, 4);
+    seal();
+}
+
+static void recover_session(int spi, int gpio)
+{
+    struct gpio_v2_line_values values = { .mask = 1 };
+    struct pollfd p = { .fd = gpio, .events = POLLIN };
+
+    puts("=== RECOVER ABANDONED RDY SESSION ===");
+
+    if (ioctl(gpio, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("Recovery GPIO state");
+
+    if (!(values.bits & 1))
+        wait_ready(gpio, 1);
+
+    int ret = poll(&p, 1, 0);
+    check(ret >= 0, "Recovery event poll");
+
+    if (ret == 1) {
+        struct gpio_v2_line_event event;
+        check(p.revents & POLLIN, "Recovery event flags");
+        check(read(gpio, &event, sizeof(event)) == sizeof(event),
+              "Recovery event read");
+        check(event.id == GPIO_V2_LINE_EVENT_RISING_EDGE &&
+              event.offset == 70, "Invalid recovery event");
+    }
+
+    if (ioctl(gpio, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("Recovery READY check");
+
+    check(values.bits & 1, "No armed RDY transaction");
+    puts("Orphaned READY state: CONFIRMED");
+
+    speed_hz = 4000000;
+    control_payload(0x71, "RDY0");
+    exchange(spi);
+    memcpy(previous, tx, N);
+
+    check(poll(&p, 1, 20) == 0,
+          "Unexpected RDY event during recovery");
+
+    if (ioctl(gpio, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("Recovery disabled state");
+
+    check(!(values.bits & 1), "RDY still asserted");
+
+    control_payload(0, "PING");
+    exchange(spi);
+
+    check(memcmp(rx, previous, N) == 0,
+          "Recovery DISABLE_RDY echo mismatch");
+    check(poll(&p, 1, 20) == 0,
+          "Unexpected legacy mode event");
+
+    puts("Recovery DISABLE_RDY echo: PASS");
+    puts("RDY CRASH RECOVERY: PASS");
+}
+
 int main(int argc, char **argv)
 {
     check(argc == 3, "Usage: spi_v2_rdy_test <Hz> <frames>");
@@ -142,7 +219,7 @@ int main(int argc, char **argv)
     struct gpio_v2_line_values values = { .mask = 1 };
     if (ioctl(req.fd, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
         fail("GPIO initial state");
-    check(!(values.bits & 1), "RDY already active; reset MCU first");
+
 
     int spi = open("/dev/spidev0.0", O_RDWR);
     if (spi < 0)
@@ -153,6 +230,19 @@ int main(int argc, char **argv)
     if (ioctl(spi, SPI_IOC_WR_MODE, &mode) < 0 ||
         ioctl(spi, SPI_IOC_WR_BITS_PER_WORD, &bits) < 0)
         fail("SPI configuration");
+    if (getenv("UNOQ_RDY_RECOVER")) {
+        recover_session(spi, req.fd);
+        close(spi);
+        close(req.fd);
+        close(chip);
+        return EXIT_SUCCESS;
+    }
+
+    check(!(values.bits & 1),
+          "RDY already active; explicit recovery required");
+
+    const char *crash = getenv("UNOQ_RDY_CRASH_TEST");
+
 
     tx[0] = 0x55;
     tx[1] = 0x51;
@@ -179,6 +269,10 @@ int main(int argc, char **argv)
         }
 
         wait_ready(req.fd, i + 1);
+        if (crash && i == 10 &&
+            strcmp(crash, "before-transfer") == 0)
+            inject_crash(crash);
+
 
         if (stall_test && i % 997 == 499) {
             inject_stall(i, "before-transfer");
@@ -199,6 +293,10 @@ int main(int argc, char **argv)
 
         seal();
         exchange(spi);
+
+        if (crash && i == 10 &&
+            strcmp(crash, "after-transfer") == 0)
+            inject_crash(crash);
 
         if (memcmp(rx, previous, N) != 0) {
             fprintf(stderr, "FAIL: echo mismatch at frame %u\n", i);

@@ -1,0 +1,59 @@
+=== CRASH TEST: before-transfer ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 1000
+ENABLE_RDY echo: PASS
+INJECT: SIGKILL phase=before-transfer
+Expected SIGKILL: PASS
+=== RECOVERY ===
+=== RECOVER ABANDONED RDY SESSION ===
+Orphaned READY state: CONFIRMED
+Recovery DISABLE_RDY echo: PASS
+RDY CRASH RECOVERY: PASS
+=== POST-RECOVERY SESSION ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+ENABLE_RDY echo: PASS
+Elapsed: 7.534337 s
+Payload bitrate: 15.927 Mbps
+Mean transaction time: 753.358 us
+RDY events: 10001
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+RDY HANDSHAKE: PASS
+=== CRASH TEST before-transfer: PASS ===
+=== CRASH TEST: after-transfer ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 1000
+ENABLE_RDY echo: PASS
+INJECT: SIGKILL phase=after-transfer
+Expected SIGKILL: PASS
+=== RECOVERY ===
+=== RECOVER ABANDONED RDY SESSION ===
+Orphaned READY state: CONFIRMED
+Recovery DISABLE_RDY echo: PASS
+RDY CRASH RECOVERY: PASS
+=== POST-RECOVERY SESSION ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+ENABLE_RDY echo: PASS
+Elapsed: 7.542381 s
+Payload bitrate: 15.910 Mbps
+Mean transaction time: 754.163 us
+RDY events: 10001
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+RDY HANDSHAKE: PASS
+=== CRASH TEST after-transfer: PASS ===
+=== ALL CRASH RECOVERY TESTS PASSED ===
