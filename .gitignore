@@ -11,3 +11,4 @@
 Module.symvers
 modules.order
 .tmp_versions/
+/linux/unoqctl

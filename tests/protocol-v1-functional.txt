@@ -1,0 +1,23 @@
+=== PING ===
+PING: PASS
+=== VERSION ===
+Firmware: 0.1.0
+Protocol: 1
+=== CAPABILITIES ===
+Capabilities: 0x0000001f
+=== INITIAL STATS ===
+Valid frames     7
+SPI errors       0
+Short frames     0
+CRC errors       0
+Zero returns     0
+=== FAULT INJECTION ===
+CRC error injection: PASS
+=== RECOVERY ===
+PING: PASS
+=== FINAL STATS ===
+Valid frames     20
+SPI errors       0
+Short frames     0
+CRC errors       1
+Zero returns     0
