@@ -1,0 +1,202 @@
+#include <errno.h>
+#include <fcntl.h>
+#include <linux/gpio.h>
+#include <linux/spi/spidev.h>
+#include <poll.h>
+#include <stdint.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <sys/ioctl.h>
+#include <unistd.h>
+#include <time.h>
+#include "../include/unoq_protocol_v2.h"
+
+#define N 1536
+static uint32_t speed_hz = 4000000;
+
+static uint8_t tx[N], rx[N], previous[N];
+
+static void fail(const char *msg)
+{
+    perror(msg);
+    exit(EXIT_FAILURE);
+}
+
+static void check(int condition, const char *msg)
+{
+    if (!condition) {
+        fprintf(stderr, "FAIL: %s\n", msg);
+        exit(EXIT_FAILURE);
+    }
+}
+
+static void put32(uint8_t *p, uint32_t v)
+{
+    for (unsigned int i = 0; i < 4; i++)
+        p[i] = (uint8_t)(v >> (8 * i));
+}
+
+static void seal(void)
+{
+    put32(tx + N - 4, unoq_v2_crc32(tx, N - 4));
+}
+
+static void exchange(int fd)
+{
+    struct spi_ioc_transfer tr = {
+        .tx_buf = (uintptr_t)tx,
+        .rx_buf = (uintptr_t)rx,
+        .len = N,
+        .speed_hz = speed_hz,
+        .bits_per_word = 8,
+    };
+
+    memset(rx, 0, N);
+    int ret = ioctl(fd, SPI_IOC_MESSAGE(1), &tr);
+    if (ret < 0)
+        fail("SPI transfer");
+    check(ret == N, "Short SPI transfer");
+}
+
+static void wait_ready(int fd, uint32_t expected)
+{
+    struct pollfd p = { .fd = fd, .events = POLLIN };
+    struct gpio_v2_line_event event;
+    struct gpio_v2_line_values values = { .mask = 1 };
+
+    int ret = poll(&p, 1, 2000);
+    if (ret < 0)
+        fail("RDY poll");
+
+    check(ret == 1 && (p.revents & POLLIN), "RDY timeout");
+
+    check(read(fd, &event, sizeof(event)) == sizeof(event),
+          "GPIO event read");
+    check(event.id == GPIO_V2_LINE_EVENT_RISING_EDGE,
+          "Unexpected GPIO edge");
+    check(event.offset == 70, "Unexpected GPIO offset");
+    check(event.line_seqno == expected, "GPIO event sequence mismatch");
+
+    if (ioctl(fd, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("GPIO get values");
+
+    check(values.bits & 1, "RDY not asserted");
+}
+
+int main(int argc, char **argv)
+{
+    check(argc == 3, "Usage: spi_v2_rdy_test <Hz> <frames>");
+    char *end;
+    errno = 0;
+    unsigned long hz = strtoul(argv[1], &end, 10);
+    check(!errno && *end == 0 && hz >= 1000000 &&
+          hz <= 24000000, "Invalid SPI frequency");
+    errno = 0;
+    unsigned long count = strtoul(argv[2], &end, 10);
+    check(!errno && *end == 0 && count > 0 &&
+          count <= 1000000, "Invalid frame count");
+    uint32_t frames = (uint32_t)count;
+    struct timespec start, finish;
+    int chip = open("/dev/gpiochip1", O_RDONLY);
+    if (chip < 0)
+        fail("GPIO chip");
+
+    struct gpiochip_info info = {0};
+    if (ioctl(chip, GPIO_GET_CHIPINFO_IOCTL, &info) < 0)
+        fail("GPIO chip info");
+    check(strcmp(info.label, "500000.pinctrl") == 0,
+          "Unexpected GPIO controller");
+
+    struct gpio_v2_line_request req = {
+        .offsets = {70},
+        .num_lines = 1,
+        .consumer = "unoq-spi-rdy",
+        .config.flags = GPIO_V2_LINE_FLAG_INPUT |
+                        GPIO_V2_LINE_FLAG_EDGE_RISING |
+                        GPIO_V2_LINE_FLAG_BIAS_PULL_DOWN,
+    };
+
+    if (ioctl(chip, GPIO_V2_GET_LINE_IOCTL, &req) < 0)
+        fail("GPIO request");
+
+    struct gpio_v2_line_values values = { .mask = 1 };
+    if (ioctl(req.fd, GPIO_V2_LINE_GET_VALUES_IOCTL, &values) < 0)
+        fail("GPIO initial state");
+    check(!(values.bits & 1), "RDY already active; reset MCU first");
+
+    int spi = open("/dev/spidev0.0", O_RDWR);
+    if (spi < 0)
+        fail("SPI open");
+
+    uint8_t mode = SPI_MODE_0;
+    uint8_t bits = 8;
+    if (ioctl(spi, SPI_IOC_WR_MODE, &mode) < 0 ||
+        ioctl(spi, SPI_IOC_WR_BITS_PER_WORD, &bits) < 0)
+        fail("SPI configuration");
+
+    tx[0] = 0x55;
+    tx[1] = 0x51;
+    tx[2] = 2;
+    tx[3] = 0;
+    tx[4] = 0x70;
+    tx[6] = 4;
+    memcpy(tx + 20, "RDY1", 4);
+    seal();
+
+    puts("=== ENABLE_RDY ===");
+    fflush(stdout);
+    exchange(spi);
+    memcpy(previous, tx, N);
+    speed_hz = (uint32_t)hz;
+    printf("SPI clock: %u Hz (requested)\n", speed_hz);
+    printf("Frames: %u\n", frames);
+    check(clock_gettime(CLOCK_MONOTONIC, &start) == 0,
+          "Start clock");
+    for (uint32_t i = 0; i <= frames; i++) {
+        wait_ready(req.fd, i + 1);
+
+        memset(tx, 0, N);
+        tx[0] = 0x55;
+        tx[1] = 0x51;
+        tx[2] = 2;
+        tx[3] = 2;
+        tx[6] = 1500 & 255;
+        tx[7] = 1500 >> 8;
+        put32(tx + 8, i + 1);
+
+        for (unsigned int j = 0; j < 1500; j++)
+            tx[20 + j] = (uint8_t)(i * 31 + j);
+
+        seal();
+        exchange(spi);
+
+        if (memcmp(rx, previous, N) != 0) {
+            fprintf(stderr, "FAIL: echo mismatch at frame %u\n", i);
+            return EXIT_FAILURE;
+        }
+
+        memcpy(previous, tx, N);
+
+        if (i == 0)
+            puts("ENABLE_RDY echo: PASS");
+    }
+
+    check(clock_gettime(CLOCK_MONOTONIC, &finish) == 0,
+          "Finish clock");
+    double elapsed = (finish.tv_sec - start.tv_sec) +
+                     (finish.tv_nsec - start.tv_nsec) / 1e9;
+    printf("Elapsed: %.6f s\n", elapsed);
+    printf("Payload bitrate: %.3f Mbps\n",
+           frames * 1500.0 * 8 / elapsed / 1e6);
+    printf("Mean transaction time: %.3f us\n",
+           elapsed * 1e6 / (frames + 1));
+    printf("RDY events: %u\n", frames + 1);
+    printf("Payload frames verified: %u/%u\n", frames, frames);
+    puts("RDY HANDSHAKE: PASS");
+
+    close(spi);
+    close(req.fd);
+    close(chip);
+    return EXIT_SUCCESS;
+}

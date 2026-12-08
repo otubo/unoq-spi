@@ -1,0 +1,73 @@
+diff --git a/drivers/spi/spi_stm32.c b/drivers/spi/spi_stm32.c
+index 5f134e6c681..ea6c597e040 100644
+--- a/drivers/spi/spi_stm32.c
++++ b/drivers/spi/spi_stm32.c
+@@ -16,6 +16,7 @@ LOG_MODULE_REGISTER(spi_stm32);
+ #include <zephyr/drivers/dma/dma_stm32.h>
+ #include <zephyr/drivers/pinctrl.h>
+ #include <zephyr/drivers/spi.h>
++#include <zephyr/drivers/gpio.h>
+ #include <zephyr/drivers/spi/rtio.h>
+ #include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+ #include <zephyr/irq.h>
+@@ -33,6 +34,7 @@ LOG_MODULE_REGISTER(spi_stm32);
+ #include <stm32_bitops.h>
+ #include <stm32_cache.h>
+ #include <stm32_ll_spi.h>
++#include <stm32_ll_gpio.h>
+ 
+ #include <errno.h>
+ 
+@@ -2032,6 +2034,23 @@ static void dma_callback(const struct device *dma_dev, void *arg, uint32_t chann
+ }
+ 
+ #if !defined(CONFIG_SPI_RTIO)
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++static const struct gpio_dt_spec unoq_rdy =
++    GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), control_gpios, 0);
++
++static bool unoq_rdy_enabled(const struct device *dev,
++                            const struct spi_config *config,
++                            bool asynchronous)
++{
++    return dev == DEVICE_DT_GET(DT_NODELABEL(spi3)) &&
++           !asynchronous &&
++           SPI_OP_MODE_GET(config->operation) == SPI_OP_MODE_SLAVE &&
++           !(config->operation & SPI_HALF_DUPLEX) &&
++           LL_GPIO_GetPinMode(GPIOG, LL_GPIO_PIN_13) ==
++               LL_GPIO_MODE_OUTPUT;
++}
++#endif
++
+ static int transceive_dma(const struct device *dev,
+ 			  const struct spi_config *config,
+ 			  const struct spi_buf_set *tx_bufs,
+@@ -2163,7 +2182,28 @@ static int transceive_dma(const struct device *dev,
+ 		}
+ #endif /* CONFIG_SPI_ASYNC */
+ 
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++		bool rdy = unoq_rdy_enabled(dev, config, asynchronous);
++
++		if (rdy) {
++			ret = gpio_pin_set_dt(&unoq_rdy, 1);
++			if (ret != 0) {
++				break;
++			}
++		}
++#endif
++
+ 		ret = wait_dma_rx_tx_done(dev);
++
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++		if (rdy) {
++			int rdy_ret = gpio_pin_set_dt(&unoq_rdy, 0);
++
++			if (ret == 0) {
++				ret = rdy_ret;
++			}
++		}
++#endif
+ 		if (ret != 0) {
+ 			break;
+ 		}
