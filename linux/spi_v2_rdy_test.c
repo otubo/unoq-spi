@@ -325,7 +325,48 @@ int main(int argc, char **argv)
 
         if (getenv("UNOQ_RDY_SHORT_RECOVERY")) {
             check(rc == 1, "DMA recovery did not rearm SPI");
-            wait_ready(req.fd, 2);
+            uint32_t next_event = 2;
+            wait_ready(req.fd, next_event++);
+
+            if (getenv("UNOQ_RDY_ABORT_STORM")) {
+                static const unsigned int lengths[] = {
+                    1535, 1, 1534, 2, 1024, 4, 768,
+                    8, 512, 16, 256, 32, 128, 64
+                };
+
+                uint8_t expected[N];
+                memset(tx, 0, N);
+                tx[0] = 0x55;
+                tx[1] = 0x51;
+                tx[2] = 2;
+                tx[4] = 0xff;
+                seal();
+                memcpy(expected, tx, N);
+
+                for (unsigned int i = 0; i < 140; i++) {
+                    unsigned int len = lengths[i % 14];
+                    control_payload(0, "PING");
+                    tr.len = len;
+                    memset(rx, 0, N);
+
+                    int result = ioctl(spi, SPI_IOC_MESSAGE(1), &tr);
+                    if (result < 0)
+                        fail("Abort storm SPI");
+
+                    check(result == (int)len,
+                          "Abort storm transfer size");
+                    check(memcmp(rx, expected, len) == 0,
+                          "Abort storm response prefix");
+
+                    wait_ready(req.fd, next_event++);
+
+                    printf("ABORT STORM: %u/140 len=%u PASS\n",
+                           i + 1, len);
+                    fflush(stdout);
+                }
+
+                puts("CONSECUTIVE DMA ABORTS: PASS");
+            }
 
             control_payload(0, "PING");
             exchange(spi);
@@ -339,7 +380,7 @@ int main(int argc, char **argv)
             puts("DMA abort response: PASS");
             memcpy(previous, tx, N);
 
-            wait_ready(req.fd, 3);
+            wait_ready(req.fd, next_event++);
             control_payload(0x71, "RDY0");
             exchange(spi);
 
