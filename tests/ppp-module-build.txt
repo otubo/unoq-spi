@@ -1,0 +1,49 @@
+make: Entering directory '/usr/src/linux-headers-7.0.0-g122c2c22d838'
+make[1]: Entering directory '/home/arduino/unoq-builds/ppp-modules'
+warning: the compiler differs from the one used to build the kernel
+  The kernel was built by: aarch64-linux-gnu-gcc (Debian 14.2.0-19) 14.2.0
+  You are using:           gcc (Debian 14.2.0-19) 14.2.0
+  CC [M]  slhc.o
+  CC [M]  ppp_generic.o
+  CC [M]  ppp_async.o
+  MODPOST Module.symvers
+  CC [M]  slhc.mod.o
+  CC [M]  .module-common.o
+  CC [M]  ppp_generic.mod.o
+  CC [M]  ppp_async.mod.o
+  LD [M]  slhc.ko
+  LD [M]  ppp_async.ko
+  LD [M]  ppp_generic.ko
+make[1]: Leaving directory '/home/arduino/unoq-builds/ppp-modules'
+make: Leaving directory '/usr/src/linux-headers-7.0.0-g122c2c22d838'
+=== MODULE ABI VALIDATION ===
+=== slhc ===
+filename:       /home/arduino/unoq-builds/ppp-modules/./slhc.ko
+license:        Dual BSD/GPL
+description:    Compression helpers for SLIP (serial line)
+depends:
+name:           slhc
+vermagic:       7.0.0-g122c2c22d838 SMP preempt mod_unload aarch64
+VERMAGIC: PASS
+=== ppp_generic ===
+filename:       /home/arduino/unoq-builds/ppp-modules/./ppp_generic.ko
+alias:          devname:ppp
+alias:          rtnl-link-ppp
+alias:          char-major-108-0
+license:        GPL
+description:    Generic PPP layer driver
+depends:        slhc
+name:           ppp_generic
+vermagic:       7.0.0-g122c2c22d838 SMP preempt mod_unload aarch64
+VERMAGIC: PASS
+=== ppp_async ===
+filename:       /home/arduino/unoq-builds/ppp-modules/./ppp_async.ko
+alias:          tty-ldisc-3
+license:        GPL
+description:    PPP async serial channel module
+depends:        crc-ccitt,ppp_generic
+name:           ppp_async
+vermagic:       7.0.0-g122c2c22d838 SMP preempt mod_unload aarch64
+parm:           flag_time:ppp_async: interval between flagged packets (in clock ticks) (int)
+VERMAGIC: PASS
+=== PPP MODULE BUILD: PASS ===

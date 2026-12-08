@@ -1,0 +1,39 @@
+slhc: LOADED
+ppp_generic: LOADED
+ppp_async: LOADED
+=== LOADED MODULES ===
+ppp_async              16384  0
+ppp_generic            32768  1 ppp_async
+slhc                   12288  1 ppp_generic
+crc_ccitt              12288  1 ppp_async
+=== PPP DEVICE ===
+crw------- 1 root root 108, 0 Dec  8 15:16 /dev/ppp
+=== PPPD VERSION ===
+pppd version 2.5.2
+=== KERNEL MESSAGES ===
+[  914.231994] x11: 0000000000000000 x10: ffffdd5e718c55c8 x9 : 0000000000000000
+[  914.239158] x8 : ffff80008e9f3d08 x7 : 0000000000000000 x6 : 000000000000003f
+[  914.246321] x5 : 0000000000000001 x4 : 0000000000000000 x3 : 0000000000000000
+[  914.253485] x2 : 0000000000000008 x1 : 0000000000000000 x0 : 0000000000000000
+[  914.260650] Call trace:
+[  914.263118]  __flush_work+0x320/0x340 (P)
+[  914.267154]  cancel_work_sync+0x6c/0x9c
+[  914.271020]  ffs_fs_kill_sb+0x74/0x8c [usb_f_fs]
+[  914.275671]  deactivate_locked_super+0x44/0xf8
+[  914.280144]  deactivate_super+0x84/0xa0
+[  914.284007]  cleanup_mnt+0xa4/0xf0
+[  914.287433]  __cleanup_mnt+0x14/0x20
+[  914.291036]  task_work_run+0x70/0xe0
+[  914.294639]  exit_to_user_mode_loop+0x144/0x17c
+[  914.299195]  el0_svc+0x104/0x108
+[  914.302456]  el0t_64_sync_handler+0xa0/0xf0
+[  914.306663]  el0t_64_sync+0x198/0x19c
+[  914.310350] ---[ end trace 0000000000000000 ]---
+[  914.315793] ffs_data_put(): freeing
+[  915.588094] read descriptors
+[  915.591040] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[  915.603736] bcdVersion must be 0x0100, stored in Little Endian order. Userspace driver should be fixed, accepting 0x0001 for compatibility.
+[  915.616512] read strings
+[ 1564.552325] slhc: loading out-of-tree module taints kernel.
+[ 1564.685954] PPP generic driver version 2.4.2
+=== PPP KERNEL SUPPORT: PASS ===
