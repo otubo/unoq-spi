@@ -109,3 +109,18 @@ Kernel source commit:
 - Observe mean round-trip latency of approximately 306.7 ms.
 - Confirm PPP filtering is unavailable but basic PPP works.
 - Complete the experiment without replacing the Linux kernel.
+
+## Virtual LTE modem
+
+- Implement AT command and PPP data modes.
+- Simulate SIM readiness, signal strength, network registration
+  and packet service attachment.
+- Use standard Linux chat and pppd utilities.
+- Validate APN configuration and ATD*99# dialing.
+- Transition from AT commands to binary PPP traffic.
+- Negotiate dynamic IPv4 assignment through IPCP.
+- Verify six ICMP packets with zero packet loss.
+- Verify 4005 serial bytes across 714 SPI transactions.
+- Achieve approximately 307.8 ms mean round-trip latency.
+- Complete the full simulated modem connection lifecycle
+  over the physical SPI UART transport.
