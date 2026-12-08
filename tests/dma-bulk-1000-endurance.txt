@@ -1,0 +1,8 @@
+Frame size:  1000 bytes
+Clock:       16000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      100000/100000
+Failed:      0
+Elapsed:     62.348 s
+Throughput:  1566.31 KiB/s
+Bitrate:     12.831 Mbps
