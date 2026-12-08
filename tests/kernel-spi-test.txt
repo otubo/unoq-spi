@@ -1,0 +1,34 @@
+=== LOADING MODULE ===
+=== SWITCHING DRIVER ===
+=== BINDING UNOQ SPI ===
+=== CURRENT DRIVER ===
+/sys/bus/spi/drivers/unoq_spi
+=== KERNEL LOG ===
+[   26.141769] wlan0: send auth to f0:09:0d:d3:a7:53 (try 1/3)
+[   26.151948] wlan0: authenticated
+[   26.157396] wlan0: associate with f0:09:0d:d3:a7:53 (try 1/3)
+[   26.186790] wlan0: RX AssocResp from f0:09:0d:d3:a7:53 (capab=0x1511 status=0 aid=3)
+[   26.265812] wlan0: associated
+[   26.269017] wlan0: Limiting TX power to 20 (23 - 3) dBm as advertised by f0:09:0d:d3:a7:53
+[   26.271316] ath: EEPROM regdomain: 0x8114
+[   26.271338] ath: EEPROM indicates we should expect a country code
+[   26.271342] ath: doing EEPROM country->regdmn map search
+[   26.271345] ath: country maps to regdmn code: 0x37
+[   26.271349] ath: Country alpha2 being used: DE
+[   26.271353] ath: Regpair used: 0x37
+[   26.271357] ath: regdomain 0x8114 dynamically updated by country element
+[   33.757392] l5: disabling
+[   33.760373] usb_vbus: disabling
+[   50.141612] gpucc-qcm2290 5990000.clock-controller: sync_state() pending due to 596a000.gmu
+[  125.589664] hdmi-audio-codec hdmi-audio-codec.1.auto: HDMI: Unknown ELD version 0
+[  125.963665]  MultiMedia1: ASoC: no backend DAIs enabled for MultiMedia1, possibly missing ALSA mixer-based routing or UCM profile
+[ 3554.416028] unoq_smoke: loading out-of-tree module taints kernel.
+[ 3554.423490] unoq: kernel module initialized
+[ 3554.573791] unoq: kernel module removed
+[ 3764.561802] unoq_spi spi0.0: UNO Q SPI transport initialized
+[ 3764.567617] unoq_spi spi0.0: Testing at 4000000 Hz
+[ 3764.898163] unoq_spi spi0.0: Results: 1000 passed, 0 failed
+[ 3764.903854] unoq_spi spi0.0: Average transfer latency: 98413 ns
+=== RESTORING SPIDEV ===
+/sys/bus/spi/drivers/spidev
+crw------- 1 root root 153, 0 Dec  8 07:39 /dev/spidev0.0
