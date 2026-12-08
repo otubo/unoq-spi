@@ -1,0 +1,75 @@
+# Engineering journal: Building an LTE router with Arduino UNO Q
+
+## Motivation
+
+Build a portable LTE/eSIM router for an iPad using USB-C,
+while preserving the USB device connection and exposing
+STM32 peripherals to the Qualcomm Linux subsystem.
+
+## SPI transport
+
+- Replace the initial polling transport with DMA.
+- Introduce zero-copy buffer swapping.
+- Preserve the original instruction and data cache configuration.
+- Introduce protocol v2 with fixed-size 1536-byte frames.
+- Optimize CRC32 using a software lookup table.
+- Evaluate STM32 hardware CRC and GPDMA acceleration.
+- Reach 17.436 Mbps payload throughput without an artificial gap.
+- Introduce hardware RDY synchronization using PG13/GPIO70.
+- Recover abandoned sessions without resetting the MCU.
+- Reproduce incomplete SPI transfer failures.
+- Diagnose a frame-boundary DMA completion race using OpenOCD.
+- Require completion of both RX and TX DMA channels.
+- Implement a progress watchdog and abort recovery.
+- Validate 141 consecutive incomplete transactions.
+- Harden CRC DMA error handling and completion timeouts.
+- Inject simulated reload failures and lost completion notifications.
+
+## v0.13.0
+
+Commit: 8deaeea
+
+Final validation:
+- 1,110,000 valid payload frames.
+- 1.665 GB of verified payload.
+- 101 deliberately corrupted frames rejected.
+- 201 injected scheduling stalls tolerated.
+- 12.444 Mbps under combined fault injection.
+
+## USB Internet gateway
+
+- Reuse the existing composite USB gadget and ECM interface.
+- Enable IPv4 forwarding and nftables masquerading.
+- Discover that DHCP explicitly suppressed router and DNS options.
+- Correct DHCP configuration.
+- Diagnose a stale ECM connection using tcpdump and ARP.
+- Trigger USB re-enumeration without disconnecting power.
+- Observe a rebind EBUSY error despite successful DHCP renewal.
+- Achieve approximately 248 Mbps download and 235 Mbps upload
+  on the iPad with Wi-Fi as the Arduino's upstream.
+- Confirm 553.08 MB forwarded using nftables counters.
+- Persist router configuration through systemd and sysctl.
+
+## UART and PPP
+
+- Discover USART1 is reserved for the Zephyr console.
+- Enable asynchronous UART and allocate GPDMA channels 5 and 6.
+- Disable UART console logging in the experimental core.
+- Discover CONFIG_PPP is disabled in the shipping Linux kernel.
+- Locate matching kernel headers and Module.symvers.
+- Retrieve the exact kernel source commit using sparse checkout
+  after encountering HTTP 429 on GitHub Raw.
+- Build slhc, ppp_generic and ppp_async as external modules.
+- Verify matching kernel vermagic.
+
+Kernel source commit:
+122c2c22d838ca826e7f4e7360df96fb4e8f7ad2
+
+## Remaining limitations
+
+- LTE modem hardware and eSIM provisioning are not yet integrated.
+- UART DMA has been built but not functionally validated.
+- PPP modules have been built but require runtime validation.
+- Independent processor reboot safety requires validation.
+- USB router persistence requires cold-boot validation.
+- Simulated CRC faults do not establish physical DMA fault tolerance.
