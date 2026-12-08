@@ -1,0 +1,52 @@
+Clock requested: 5000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          1000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     101.38 us
+Latency p50:     100.52 us
+Latency p95:     107.66 us
+Latency p99:     120.68 us
+Latency max:     134.64 us
+Valid echo:      12.41 KiB/s
+--------------------------------
+Mismatch at frame 46\nExpected: a1 2d 00 00 00 ac a8 07 cc f0 d1 21 fd 33 72 26\nReceived: a1 2d 00 00 00 ac a8 07 cc f0 d1 21 fd 33 a8 00\n\nMismatch at frame 47\nExpected: a1 2e 00 00 00 8d a9 c2 83 21 01 3b 4f 16 06 ed\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 48\nExpected: a1 2f 00 00 00 53 f5 7c 66 37 9d fb 7c 7b cd c3\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 49\nExpected: a1 30 00 00 00 72 f4 b9 29 e6 4d e1 ce 5e b9 08\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 50\nExpected: a1 31 00 00 00 11 f7 fe 60 2d be a2 ca 51 f6 09\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nClock requested: 5500000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          796
+Failed:          204
+Error rate:      20.4000 %
+Latency avg:     98.73 us
+Latency p50:     97.97 us
+Latency p95:     105.83 us
+Latency p99:     130.42 us
+Latency max:     249.95 us
+Valid echo:      9.89 KiB/s
+--------------------------------
+Mismatch at frame 4\nExpected: a1 03 00 00 00 84 04 04 0c 34 67 f9 53 a0 45 fc\nReceived: a1 03 00 00 00 84 04 04 0c 34 67 f9 00 00 00 00\n\nMismatch at frame 5\nExpected: a1 04 00 00 00 a5 05 c1 43 e5 b7 e3 e1 85 31 37\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 6\nExpected: a1 05 00 00 00 c6 06 86 0a 2e 44 a0 e5 8a 7e 36\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 7\nExpected: a1 06 00 00 00 e7 07 43 45 ff 94 ba 57 af 0a fd\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 8\nExpected: a1 07 00 00 00 08 08 29 7a 8c 0c fc d7 f2 e5 a0\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nClock requested: 7000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          697
+Failed:          303
+Error rate:      30.3000 %
+Latency avg:     93.37 us
+Latency p50:     92.24 us
+Latency p95:     105.10 us
+Latency p99:     123.28 us
+Latency max:     132.40 us
+Valid echo:      8.70 KiB/s
+--------------------------------
+Mismatch at frame 1\nExpected: a1 00 00 00 00 21 01 c5 4f d1 d0 1a b2 25 74 cb\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 2\nExpected: a1 01 00 00 00 42 02 82 06 1a 23 59 b6 2a 3b ca\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 3\nExpected: a1 02 00 00 00 63 03 47 49 cb f3 43 04 0f 4f 01\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 4\nExpected: a1 03 00 00 00 84 04 04 0c 34 67 f9 53 a0 45 fc\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nMismatch at frame 5\nExpected: a1 04 00 00 00 a5 05 c1 43 e5 b7 e3 e1 85 31 37\nReceived: 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00\n\nClock requested: 8000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          0
+Failed:          1000
+Error rate:      100.0000 %
+Latency avg:     90.61 us
+Latency p50:     89.64 us
+Latency p95:     98.33 us
+Latency p99:     118.39 us
+Latency max:     173.91 us
+Valid echo:      0.00 KiB/s
+--------------------------------

@@ -3,3 +3,4 @@
 *.elf
 *.bin
 /linux/spi_bench
+/linux/spi_diag

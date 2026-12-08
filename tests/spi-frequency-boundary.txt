@@ -1,0 +1,130 @@
+Clock requested: 4000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          1000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     108.73 us
+Latency p50:     107.61 us
+Latency p95:     116.09 us
+Latency p99:     136.51 us
+Latency max:     165.94 us
+Valid echo:      12.33 KiB/s
+--------------------------------
+Clock requested: 4500000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          1000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     104.98 us
+Latency p50:     104.17 us
+Latency p95:     109.90 us
+Latency p99:     121.30 us
+Latency max:     225.83 us
+Valid echo:      12.37 KiB/s
+--------------------------------
+Clock requested: 5000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          1000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     100.84 us
+Latency p50:     100.36 us
+Latency p95:     107.66 us
+Latency p99:     127.71 us
+Latency max:     176.98 us
+Valid echo:      12.42 KiB/s
+--------------------------------
+Clock requested: 5500000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          775
+Failed:          225
+Error rate:      22.5000 %
+Latency avg:     99.32 us
+Latency p50:     98.28 us
+Latency p95:     106.09 us
+Latency p99:     127.76 us
+Latency max:     133.91 us
+Valid echo:      9.63 KiB/s
+--------------------------------
+Clock requested: 6000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          750
+Failed:          250
+Error rate:      25.0000 %
+Latency avg:     96.30 us
+Latency p50:     95.62 us
+Latency p95:     101.30 us
+Latency p99:     115.36 us
+Latency max:     133.07 us
+Valid echo:      9.35 KiB/s
+--------------------------------
+Clock requested: 6500000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          683
+Failed:          317
+Error rate:      31.7000 %
+Latency avg:     94.63 us
+Latency p50:     93.75 us
+Latency p95:     101.72 us
+Latency p99:     128.33 us
+Latency max:     134.95 us
+Valid echo:      8.52 KiB/s
+--------------------------------
+Clock requested: 7000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          791
+Failed:          209
+Error rate:      20.9000 %
+Latency avg:     92.72 us
+Latency p50:     92.03 us
+Latency p95:     98.12 us
+Latency p99:     121.51 us
+Latency max:     135.52 us
+Valid echo:      9.89 KiB/s
+--------------------------------
+Clock requested: 7500000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          0
+Failed:          1000
+Error rate:      100.0000 %
+Latency avg:     91.04 us
+Latency p50:     90.47 us
+Latency p95:     98.07 us
+Latency p99:     115.05 us
+Latency max:     163.23 us
+Valid echo:      0.00 KiB/s
+--------------------------------
+Clock requested: 8000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          0
+Failed:          1000
+Error rate:      100.0000 %
+Latency avg:     90.95 us
+Latency p50:     89.79 us
+Latency p95:     99.84 us
+Latency p99:     116.46 us
+Latency max:     164.74 us
+Valid echo:      0.00 KiB/s
+--------------------------------
+Clock requested: 4000000 Hz
+Gap requested:   1000 us
+Transactions:    1000
+Passed:          1000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     108.33 us
+Latency p50:     107.40 us
+Latency p95:     113.39 us
+Latency p99:     135.42 us
+Latency max:     141.51 us
+Valid echo:      12.34 KiB/s
+--------------------------------

@@ -1,0 +1,13 @@
+Clock requested: 1000000 Hz
+Gap requested:   10 us
+Transactions:    100000
+Passed:          100000
+Failed:          0
+Error rate:      0.0000 %
+Latency avg:     213.30 us
+Latency p50:     213.65 us
+Latency p95:     220.00 us
+Latency p99:     234.43 us
+Latency max:     686.77 us
+Valid echo:      49.34 KiB/s
+--------------------------------
