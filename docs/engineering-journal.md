@@ -124,3 +124,43 @@ Kernel source commit:
 - Achieve approximately 307.8 ms mean round-trip latency.
 - Complete the full simulated modem connection lifecycle
   over the physical SPI UART transport.
+
+## v0.19.0 - Virtual LTE gateway over USB Ethernet
+
+Date: 2026-12-08
+
+Implemented an end-to-end IPv4 gateway connecting an iPad
+through USB ECM, Linux bridging, isolated network namespaces,
+PPP, SPI DMA and STM32 USART DMA.
+
+The virtual LTE operator uses the host Wi-Fi as its upstream
+Internet connection. No physical cellular modem is involved.
+
+Engineering findings:
+
+- Policy routing is unavailable in the running Qualcomm kernel.
+- Moving the USB ECM interface into another namespace resulted
+  in stalled Ethernet communication despite active carrier.
+- UDC soft_connect restored USB communication without rebooting.
+- A Linux bridge and veth pair avoided moving the physical
+  USB interface across namespaces.
+- DHCP, ARP, public DNS and TCP/IP connectivity were verified.
+- A local HTTP server behind the virtual modem returned three
+  successful HTTP responses to the iPad.
+- NeverSSL exhibited timeouts even over the direct Wi-Fi path.
+- Example.com returned HTTP 200 over PPP in 785.563 ms.
+- Public HTTPS loaded successfully in Safari with competing
+  traffic temporarily isolated.
+- PPP queue congestion remains a limitation under normal load.
+
+Final session statistics:
+
+- PPP connection duration: 19.2 minutes.
+- SPI transactions: 86316.
+- Verified hardware relay bytes: 1613919.
+- Initial sequence: 20259.
+- Next sequence: 63417.
+- Original USB and Wi-Fi network configuration restored.
+
+Next steps: higher UART baud rate, RDY-driven SPI scheduling,
+session synchronization and congestion management.
