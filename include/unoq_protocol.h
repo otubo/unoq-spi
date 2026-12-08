@@ -14,6 +14,7 @@
 #define UNOQ_FRAME_SIZE 16
 #define UNOQ_VERSION    1
 #define UNOQ_RESPONSE   0x80
+#define UNOQ_CAP_GPIO_MULTI (1U << 19)
 
 enum unoq_opcode {
     UNOQ_NOP          = 0x00,

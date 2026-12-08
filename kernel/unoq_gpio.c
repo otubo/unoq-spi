@@ -11,7 +11,9 @@
 #include "../include/unoq_protocol.h"
 
 #define UNOQ_SPEED 4000000
-#define UNOQ_TEST_PIN 7
+static const u8 unoq_pins[] = {
+    7, 2, 3, 6, 8, 9
+};
 
 struct unoq_gpio {
     struct spi_device *spi;
@@ -23,7 +25,7 @@ struct unoq_gpio {
 };
 
 static const char *const unoq_names[] = {
-    "D7",
+    "D7", "D2", "D3", "D6", "D8", "D9",
 };
 
 static int unoq_transfer(struct unoq_gpio *ctx)
@@ -123,11 +125,11 @@ static int unoq_gpio_get(struct gpio_chip *gc,
     u8 rx[UNOQ_FRAME_SIZE];
     int ret;
 
-    if (offset != 0)
+    if (offset >= ARRAY_SIZE(unoq_pins))
         return -EINVAL;
 
     ret = unoq_command(ctx, UNOQ_GPIO_GET,
-                       UNOQ_TEST_PIN, 0, 0, rx);
+                       unoq_pins[offset], 0, 0, rx);
 
     return ret ? ret : !!rx[9];
 }
@@ -137,11 +139,11 @@ static int unoq_gpio_set(struct gpio_chip *gc,
 {
     struct unoq_gpio *ctx = gpiochip_get_data(gc);
 
-    if (offset != 0)
+    if (offset >= ARRAY_SIZE(unoq_pins))
         return -EINVAL;
 
     return unoq_command(ctx, UNOQ_GPIO_SET,
-                        UNOQ_TEST_PIN, !!value, 0, NULL);
+                        unoq_pins[offset], !!value, 0, NULL);
 }
 
 static int unoq_gpio_direction_input(struct gpio_chip *gc,
@@ -149,11 +151,11 @@ static int unoq_gpio_direction_input(struct gpio_chip *gc,
 {
     struct unoq_gpio *ctx = gpiochip_get_data(gc);
 
-    if (offset != 0)
+    if (offset >= ARRAY_SIZE(unoq_pins))
         return -EINVAL;
 
     return unoq_command(ctx, UNOQ_GPIO_DIR,
-                        UNOQ_TEST_PIN, 0, 0, NULL);
+                        unoq_pins[offset], 0, 0, NULL);
 }
 
 static int unoq_gpio_direction_output(struct gpio_chip *gc,
@@ -162,11 +164,11 @@ static int unoq_gpio_direction_output(struct gpio_chip *gc,
 {
     struct unoq_gpio *ctx = gpiochip_get_data(gc);
 
-    if (offset != 0)
+    if (offset >= ARRAY_SIZE(unoq_pins))
         return -EINVAL;
 
     return unoq_command(ctx, UNOQ_GPIO_DIR,
-                        UNOQ_TEST_PIN, 1, !!value, NULL);
+                        unoq_pins[offset], 1, !!value, NULL);
 }
 
 static int unoq_gpio_get_direction(struct gpio_chip *gc,
@@ -176,11 +178,11 @@ static int unoq_gpio_get_direction(struct gpio_chip *gc,
     u8 rx[UNOQ_FRAME_SIZE];
     int ret;
 
-    if (offset != 0)
+    if (offset >= ARRAY_SIZE(unoq_pins))
         return -EINVAL;
 
     ret = unoq_command(ctx, UNOQ_GPIO_GET,
-                       UNOQ_TEST_PIN, 0, 0, rx);
+                       unoq_pins[offset], 0, 0, rx);
 
     return ret ? ret : !rx[10];
 }
@@ -219,14 +221,16 @@ static int unoq_gpio_probe(struct spi_device *spi)
     if (ret)
         return dev_err_probe(dev, ret, "MCU handshake failed\n");
 
-    if ((unoq_get32(rx + 9) & 0x70000) != 0x70000)
+    if ((unoq_get32(rx + 9) &
+         (0x70000 | UNOQ_CAP_GPIO_MULTI)) !=
+         (0x70000 | UNOQ_CAP_GPIO_MULTI))
         return -EOPNOTSUPP;
 
     ctx->chip.label = "unoq-stm32-gpio";
     ctx->chip.parent = dev;
     ctx->chip.owner = THIS_MODULE;
     ctx->chip.base = -1;
-    ctx->chip.ngpio = 1;
+    ctx->chip.ngpio = ARRAY_SIZE(unoq_pins);
     ctx->chip.names = unoq_names;
     ctx->chip.can_sleep = true;
 
@@ -242,7 +246,7 @@ static int unoq_gpio_probe(struct spi_device *spi)
         return dev_err_probe(dev, ret,
                              "GPIO chip registration failed\n");
 
-    dev_info(dev, "Registered STM32 GPIO controller: D7\n");
+    dev_info(dev, "Registered STM32 GPIO controller: 6 lines\n");
 
     return 0;
 }

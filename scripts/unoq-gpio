@@ -1,0 +1,113 @@
+#!/bin/bash
+
+set -euo pipefail
+
+BUS=/sys/bus/spi
+DEV="$BUS/devices/spi0.0"
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+
+if [[ $EUID -ne 0 ]]; then
+    echo "Run with sudo"
+    exit 1
+fi
+
+exec 9>/run/lock/unoq-gpio.lock
+flock -x 9
+
+driver() {
+    if [[ -L "$DEV/driver" ]]; then
+        basename "$(readlink -f "$DEV/driver")"
+    else
+        echo "unbound"
+    fi
+}
+
+chip() {
+    gpiodetect | awk \
+        '$2 == "[unoq-stm32-gpio]" {print $1}'
+}
+
+restore_spidev() {
+    if [[ "$(driver)" == "unoq_gpio" ]]; then
+        echo spi0.0 > "$BUS/drivers/unoq_gpio/unbind"
+    fi
+
+    printf '\n' > "$DEV/driver_override"
+
+    if [[ "$(driver)" == "unbound" ]]; then
+        echo spi0.0 > "$BUS/drivers/spidev/bind"
+    fi
+
+    if [[ -d /sys/module/unoq_gpio ]]; then
+        rmmod unoq_gpio
+    fi
+
+    [[ "$(driver)" == "spidev" ]]
+}
+
+rollback() {
+    local rc=$?
+
+    if (( rc != 0 )); then
+        echo "Activation failed; restoring spidev"
+        restore_spidev || echo "WARNING: rollback failed"
+    fi
+}
+
+case "${1:-status}" in
+    on)
+        [[ "$(driver)" == "spidev" ]]
+        [[ -z "$(cat "$DEV/driver_override")" ]]
+        [[ ! -d /sys/module/unoq_gpio ]]
+
+        if fuser /dev/spidev0.0 >/dev/null 2>&1; then
+            echo "SPI device is busy"
+            exit 1
+        fi
+
+        trap rollback EXIT
+
+        insmod "$ROOT/kernel/unoq_gpio.ko"
+
+        echo unoq_gpio > "$DEV/driver_override"
+        echo spi0.0 > "$BUS/drivers/spidev/unbind"
+        echo spi0.0 > "$BUS/drivers/unoq_gpio/bind"
+
+        [[ "$(driver)" == "unoq_gpio" ]]
+
+        CHIP=$(chip)
+        [[ "$CHIP" =~ ^gpiochip[0-9]+$ ]]
+
+        gpioinfo -c "$CHIP"
+
+        trap - EXIT
+
+        echo "UNO Q GPIO enabled: $CHIP"
+        ;;
+
+    off)
+        [[ "$(driver)" == "unoq_gpio" ]]
+
+        CHIP=$(chip)
+        [[ "$CHIP" =~ ^gpiochip[0-9]+$ ]]
+
+        gpioget -c "$CHIP" D7 D2 D3 D6 D8 D9
+
+        restore_spidev
+
+        echo "UNO Q GPIO disabled; spidev restored"
+        ;;
+
+    status)
+        echo "SPI driver: $(driver)"
+
+        if [[ "$(driver)" == "unoq_gpio" ]]; then
+            gpioinfo -c "$(chip)"
+        fi
+        ;;
+
+    *)
+        echo "Usage: $0 on|off|status"
+        exit 1
+        ;;
+esac
