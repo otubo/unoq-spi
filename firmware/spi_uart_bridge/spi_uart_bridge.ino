@@ -92,6 +92,41 @@ alignas(32) static uint8_t uart_cached_reply[N];
 static uint32_t uart_last_seq;
 static bool uart_have_reply;
 
+static void uart_session_query(const uint8_t *frame, uint8_t *out)
+{
+    uint8_t payload[16] = {};
+    uint32_t flags = 0;
+
+    if (uart_have_reply)
+        flags |= 1u << 0;
+
+    if (atomic_get(&uart_busy))
+        flags |= 1u << 1;
+
+    if (atomic_get(&uart_head) != atomic_get(&uart_tail))
+        flags |= 1u << 2;
+
+    if (atomic_get(&uart_fault))
+        flags |= 1u << 3;
+
+    if (atomic_get(&uart_dropped))
+        flags |= 1u << 4;
+
+    memcpy(payload, frame + 20, 8);
+
+    unoq_v2_put32(payload + 8,
+        uart_have_reply ? uart_last_seq + 1u : 1u);
+
+    unoq_v2_put32(payload + 12, flags);
+
+    unoq_v2_meta meta = {};
+    meta.channel = UNOQ_V2_CONTROL;
+    meta.opcode = 0x79;
+
+    unoq_v2_encode(out, N, &meta,
+                   payload, sizeof(payload));
+}
+
 static void uart_request(const uint8_t *frame, uint8_t *out)
 {
     uint32_t seq = unoq_v2_get32(frame + 8);
@@ -235,6 +270,14 @@ void loop()
             continue;
         }
 #endif
+        if (frame[3] == UNOQ_V2_CONTROL &&
+            frame[4] == 0x78 &&
+            unoq_v2_get16(frame + 6) == 8) {
+            uart_session_query(
+                frame, static_cast<uint8_t *>(tbuf.buf));
+            continue;
+        }
+
         if (frame[3] == UNOQ_V2_CONTROL && frame[4] == 0x76) {
             uart_request(
                 frame, static_cast<uint8_t *>(tbuf.buf));

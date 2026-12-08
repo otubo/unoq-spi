@@ -222,3 +222,76 @@ The root cause remains unconfirmed.
 - Implement automatic session synchronization and exclusive ownership.
 - Eliminate redundant SPI pipeline transactions where safe.
 - Integrate and validate a physical LTE modem.
+
+## v0.22.0 - Automatic session recovery and graceful shutdown
+
+Date: 2026-12-08
+
+### Implementation
+
+- Added nonce-protected, read-only UART session discovery.
+- Automatic sequence synchronization replaces manual sequence tracking.
+- Firmware reports pending RX data, UART busy state, faults and drops.
+- Dirty sessions are rejected rather than silently discarding data.
+- Added exclusive SPI ownership and stale PTY symlink recovery.
+- Added RDY recovery following an unexpected daemon termination.
+- Implemented ordered PPP, relay and UART shutdown.
+- Added independent accounting for UART TX, RX and PTY delivery.
+- Added gateway locking, explicit preflight diagnostics and network
+  restoration checks.
+
+### Validation
+
+- Firmware build: 72,628 bytes flash, 38,664 bytes RAM.
+- Three consecutive automatic session restarts passed.
+- Concurrent daemon ownership rejection passed.
+- Idle daemon SIGKILL recovery passed without resetting the STM32.
+- Strict variable-size UART test: 1,024 blocks, 84,133 verified bytes.
+- Final strict regression throughput: 70,844 bit/s.
+- First successful iPad Speedtest over the virtual LTE transport:
+  0.22 Mbit/s download, 0.16 Mbit/s upload, 47 ms ping.
+- The Internet uplink remains Wi-Fi; the LTE modem is emulated.
+
+### Failures and lessons learned
+
+The initial gateway shutdown interrupted concurrent transport operations.
+UART TX exceeded RX by 256 bytes. Automatic restart correctly rejected
+the dirty firmware session. Manual recovery drained 410 bytes; the
+difference was not fully reconciled.
+
+A subsequent gateway failure left network namespaces, a bridge, NAT
+rules and an orphaned dnsmasq process. Controlled recovery restored
+the original network. Gateway lifecycle management was hardened.
+
+A later SPI ioctl returned ETIMEDOUT during USB logical reenumeration,
+at the same time as a FunctionFS kernel warning. The next automatic
+session discovery recovered sequence 120644 instead of 120643,
+demonstrating that the MCU had advanced despite the host-side error.
+
+Disabling SPI runtime power management allowed the subsequent gateway
+test to complete successfully. This is an experimental workaround,
+not a confirmed root-cause fix.
+
+### Final gateway acceptance test
+
+- UART TX: 4,930,500 bytes.
+- UART RX: 4,930,500 bytes.
+- PTY delivery: 4,930,500 bytes.
+- Hardware relay: 4,930,500 bytes.
+- Relay drain: PASS.
+- Session drain: PASS.
+- RDY shutdown: PASS.
+- Network restoration: PASS.
+- Automatic restart at sequence 172855: PASS.
+- Subsequent shutdown at sequence 173593: PASS.
+- No residual UART bytes observed after restart.
+
+### Remaining work
+
+- Integrate the daemon with systemd.
+- Investigate Qualcomm SPI timeouts and USB FunctionFS warnings.
+- Implement bounded in-session recovery of ambiguous SPI transfers.
+- Validate crash recovery during active UART traffic.
+- Improve transport throughput and loaded latency.
+- Build missing Linux traffic-control kernel modules.
+- Integrate and validate a physical LTE modem and eSIM.

@@ -32,8 +32,14 @@ for _ in range(2):
     names.append(os.ttyname(slave))
 
 
+stop_deadline = None
+
+
 def stop(signum, frame):
-    raise SystemExit(0)
+    global stop_deadline
+
+    if stop_deadline is None:
+        stop_deadline = time.monotonic() + 5
 
 
 signal.signal(signal.SIGTERM, stop)
@@ -93,9 +99,17 @@ turn = 0
 
 try:
     while True:
+        if stop_deadline is not None:
+            if time.monotonic() >= stop_deadline:
+                raise TimeoutError("Relay drain timeout")
+
         readable, _, _ = select.select(
             masters, [], [], 0.1
         )
+
+        if stop_deadline is not None and not readable:
+            print("RELAY DRAIN: PASS", flush=True)
+            break
 
         for offset in range(2):
             i = (turn + offset) % 2

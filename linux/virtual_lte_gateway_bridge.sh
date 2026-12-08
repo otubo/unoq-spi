@@ -2,7 +2,7 @@
 set -euo pipefail
 
 HOME_USER="$1"
-SEQ="$2"
+SEQ="${2:-}"
 REPO="$HOME_USER/unoq-spi"
 W="$HOME_USER/unoq-builds/uart-stream-experiment"
 
@@ -10,26 +10,51 @@ A="unoq-lte-client-$$"
 B="unoq-lte-network-$$"
 TAG="unoq-lte-demo-$$"
 
-test -c /dev/ppp
-test ! -e /dev/unoq-modem
-test ! -L /dev/unoq-modem
-test "$(cat /sys/class/net/usb0/carrier)" = 1
-test "$(cat /proc/sys/net/ipv4/ip_forward)" = 1
+fail() {
+    echo "PREFLIGHT FAILED: $*" >&2
+    exit 1
+}
 
-ip -4 addr show usb0 | grep -qw '10.77.0.1/24'
-ip route get 1.1.1.1 | grep -qw wlan0
-systemctl is-active --quiet usb-dhcp.service
+exec 9>/run/lock/unoq-gateway.lock
+flock -n 9 || fail "Gateway already running"
 
-! ip link show uqwan0 >/dev/null 2>&1
-! ip link show uqwan1 >/dev/null 2>&1
-! nft list table ip unoq_demo_nat >/dev/null 2>&1
+test -c /dev/ppp || fail "PPP device unavailable"
+test ! -e /dev/unoq-modem || fail "Modem device already exists"
+test ! -L /dev/unoq-modem || fail "Stale modem symlink"
+test "$(cat /sys/class/net/usb0/carrier)" = 1 || fail "USB carrier down"
+test "$(cat /proc/sys/net/ipv4/ip_forward)" = 1 || fail "IP forwarding disabled"
 
-for DEV in uqbr0 uqcli0 uqcli1; do
+ip -4 addr show usb0 | grep -qw '10.77.0.1/24' ||
+    fail "USB IPv4 address missing"
+
+ip route get 1.1.1.1 | grep -qw wlan0 ||
+    fail "Unexpected default uplink"
+
+systemctl is-active --quiet usb-dhcp.service ||
+    fail "USB DHCP service inactive"
+
+for DEV in uqbr0 uqcli0 uqcli1 uqwan0 uqwan1; do
     if ip link show "$DEV" >/dev/null 2>&1; then
-        echo "Interface already exists: $DEV"
-        exit 1
+        fail "Residual interface: $DEV"
     fi
 done
+
+if ip netns list | grep -E '^unoq-lte-(client|network)-'; then
+    fail "Residual gateway namespaces"
+fi
+
+if nft list table ip unoq_demo_nat >/dev/null 2>&1; then
+    fail "Residual gateway NAT table"
+fi
+
+RULES=$(nft list chain inet unoq_router forward) ||
+    fail "Original firewall unavailable"
+
+if grep -q 'unoq-lte-demo-' <<< "$RULES"; then
+    fail "Residual gateway firewall rules"
+fi
+
+echo "GATEWAY PREFLIGHT: PASS"
 
 modprobe bridge
 
@@ -38,6 +63,7 @@ D=$(mktemp -d)
 cleanup() {
     RC=$?
     trap - EXIT
+    trap '' HUP INT TERM
     set +e
 
     echo "=== FINAL COUNTERS ==="
@@ -49,49 +75,113 @@ cleanup() {
 
     nft list table ip unoq_demo_nat
 
-    echo "=== CLEANUP ==="
+    echo "=== ORDERED CLEANUP ==="
 
-    for PID in ${PH:-} ${PA:-} ${PB:-} ${PR:-} ${PD:-}; do
+    ip -n "$A" link set usb0 down 2>/dev/null
+
+    echo "=== STOPPING DHCP AND PPP ==="
+
+    for PID in ${PH:-} ${PA:-} ${PB:-}; do
         kill -TERM "$PID" 2>/dev/null
     done
 
-    for PID in ${PH:-} ${PA:-} ${PB:-} ${PR:-} ${PD:-}; do
+    for PID in ${PH:-} ${PA:-} ${PB:-}; do
         wait "$PID" 2>/dev/null
     done
 
-    echo "=== RESTORING USB BRIDGE ==="
+    echo "=== DRAINING HARDWARE RELAY ==="
 
-    if [[ ${BRIDGE_CREATED:-0} == 1 ]]; then
-        ip link set usb0 nomaster 2>/dev/null
-        ip link del uqcli0 2>/dev/null
-        ip link del uqbr0 2>/dev/null
+    if [[ -n ${PR:-} ]]; then
+        kill -TERM "$PR" 2>/dev/null
+        wait "$PR" || RC=1
+    fi
+
+    echo "=== DRAINING UART TRANSPORT ==="
+
+    if [[ -n ${PD:-} ]]; then
+        kill -TERM "$PD" 2>/dev/null
+        wait "$PD" || RC=1
+    fi
+
+    echo "=== RESTORING NETWORK RESOURCES ==="
+
+    if [[ -L /sys/class/net/usb0/master ]]; then
+        MASTER=$(basename "$(readlink /sys/class/net/usb0/master)")
+
+        if [[ "$MASTER" == uqbr0 ]]; then
+            ip link set usb0 nomaster || RC=1
+        else
+            echo "Unexpected USB bridge master: $MASTER"
+            RC=1
+        fi
+    fi
+
+    for DEV in uqcli0 uqbr0 uqwan0; do
+        if ip link show "$DEV" >/dev/null 2>&1; then
+            ip link del "$DEV" || RC=1
+        fi
+    done
+
+    for NS in "$A" "$B"; do
+        if ip netns list | awk '{print $1}' | grep -Fxq "$NS"; then
+            ip netns del "$NS" || RC=1
+        fi
+    done
+
+    for H in $(nft -a list chain inet unoq_router forward |
+        awk -v tag="$TAG" 'index($0, tag) {print $NF}'); do
+        nft delete rule inet unoq_router forward handle "$H" || RC=1
+    done
+
+    if nft list table ip unoq_demo_nat >/dev/null 2>&1; then
+        nft delete table ip unoq_demo_nat || RC=1
     fi
 
     if [[ ${DHCP_STOPPED:-0} == 1 ]]; then
-        ip addr replace 10.77.0.1/24 dev usb0
-        ip link set usb0 up
+        ip addr replace 10.77.0.1/24 dev usb0 || RC=1
+        ip link set usb0 up || RC=1
 
-        systemctl start usb-dhcp.service || RC=1
-
-        echo disconnect > /sys/class/udc/4e00000.usb/soft_connect
+        echo disconnect > /sys/class/udc/4e00000.usb/soft_connect || RC=1
         sleep 2
-        echo connect > /sys/class/udc/4e00000.usb/soft_connect
+        echo connect > /sys/class/udc/4e00000.usb/soft_connect || RC=1
+        sleep 2
+
+        ip addr replace 10.77.0.1/24 dev usb0 || RC=1
+        systemctl restart usb-dhcp.service || RC=1
     fi
 
-    ip netns del "$A" 2>/dev/null
+    echo "=== VERIFYING NETWORK RESTORATION ==="
 
-    if [[ ${NFT_ADDED:-0} == 1 ]]; then
-        for H in $(nft -a list chain inet unoq_router forward |
-            awk -v tag="$TAG" \
-                'index($0, "comment \"" tag "\"") {print $NF}'); do
-            nft delete rule inet unoq_router forward handle "$H"
-        done
+    NETWORK_OK=1
 
-        nft delete table ip unoq_demo_nat
+    for DEV in uqbr0 uqcli0 uqwan0; do
+        if ip link show "$DEV" >/dev/null 2>&1; then
+            NETWORK_OK=0
+        fi
+    done
+
+    if ip netns list | grep -E "^($A|$B)( |$)"; then
+        NETWORK_OK=0
     fi
 
-    ip link del uqwan0 2>/dev/null
-    ip netns del "$B" 2>/dev/null
+    if nft list table ip unoq_demo_nat >/dev/null 2>&1; then
+        NETWORK_OK=0
+    fi
+
+    if nft list chain inet unoq_router forward | grep -q "$TAG"; then
+        NETWORK_OK=0
+    fi
+
+    test ! -L /sys/class/net/usb0/master || NETWORK_OK=0
+    ip -4 addr show usb0 | grep -qw '10.77.0.1/24' || NETWORK_OK=0
+    systemctl is-active --quiet usb-dhcp.service || NETWORK_OK=0
+
+    if [[ "$NETWORK_OK" == 1 ]]; then
+        echo "NETWORK RESTORATION: PASS"
+    else
+        echo "NETWORK RESTORATION: FAIL"
+        RC=1
+    fi
 
     for LOG in "$D"/*.log; do
         if [[ -f "$LOG" ]]; then
@@ -114,6 +204,7 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+trap 'exit 129' HUP
 
 echo "=== CREATING NETWORK NAMESPACES ==="
 
@@ -167,7 +258,13 @@ NFT
 
 echo "=== STARTING MODEM TRANSPORT ==="
 
-"${UNOQ_MODEMD:-$W/unoq-modemd}" "$SEQ" > "$D/modemd.log" 2>&1 &
+MODEMD_ARGS=()
+
+if [[ -n "$SEQ" ]]; then
+    MODEMD_ARGS+=("$SEQ")
+fi
+
+"${UNOQ_MODEMD:-$W/unoq-modemd}" "${MODEMD_ARGS[@]}" > "$D/modemd.log" 2>&1 9>&- &
 PD=$!
 
 for i in $(seq 1 50); do
@@ -179,7 +276,7 @@ done
 test -e /dev/unoq-modem
 
 python3 -u "$REPO/linux/ppp_hardware_relay.py" \
-    "$D" > "$D/relay.log" 2>&1 &
+    "$D" > "$D/relay.log" 2>&1 9>&- &
 PR=$!
 
 for i in $(seq 1 50); do
@@ -192,7 +289,7 @@ read -r PORT_A PORT_B < "$D/ports"
 
 ip netns exec "$B" \
     python3 -u "$REPO/linux/virtual_lte_modem.py" "$PORT_B" \
-    > "$D/modem.log" 2>&1 &
+    > "$D/modem.log" 2>&1 9>&- &
 PB=$!
 
 sleep 0.5
@@ -206,13 +303,15 @@ ip netns exec "$A" pppd "$PORT_A" \
     ip-up-script /bin/true \
     ip-down-script /bin/true \
     connect "/usr/sbin/chat -v -s -f $REPO/linux/unoq-modem.chat" \
-    > "$D/client.log" 2>&1 &
+    > "$D/client.log" 2>&1 9>&- &
 PA=$!
 
 echo "=== WAITING FOR PPP ==="
 
 for i in $(seq 1 60); do
-    kill -0 "$PA" "$PB" "$PR" "$PD"
+    for pid in "$PA" "$PB" "$PR" "$PD"; do
+        kill -0 "$pid"
+    done
 
     if ip -n "$A" -4 addr show ppp0 2>/dev/null |
         grep -q 'inet 10.203.0.1' &&
@@ -293,11 +392,13 @@ ip netns exec "$A" dnsmasq \
     --conf-file=/etc/usb-dhcp.conf \
     --pid-file="$D/dnsmasq.pid" \
     --dhcp-leasefile="$D/dnsmasq.leases" \
-    > "$D/dhcp.log" 2>&1 &
+    > "$D/dhcp.log" 2>&1 9>&- &
 PH=$!
 
 sleep 1
-kill -0 "$PH" "$PA" "$PB" "$PR" "$PD"
+for pid in "$PH" "$PA" "$PB" "$PR" "$PD"; do
+    kill -0 "$pid"
+done
 
 echo "=== USB LOGICAL REENUMERATION ==="
 
