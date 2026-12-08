@@ -1,0 +1,4 @@
+/linux/spi_probe
+*.o
+*.elf
+*.bin
