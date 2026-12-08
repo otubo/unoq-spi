@@ -16,6 +16,9 @@ enum unoq_opcode {
     UNOQ_GET_VERSION  = 0x02,
     UNOQ_GET_CAPS     = 0x03,
     UNOQ_GET_STATS    = 0x04,
+    UNOQ_GPIO_GET     = 0x10,
+    UNOQ_GPIO_SET     = 0x11,
+    UNOQ_GPIO_DIR     = 0x12,
 };
 
 enum unoq_status {
@@ -26,6 +29,8 @@ enum unoq_status {
     UNOQ_ERR_ARG     = 4,
     UNOQ_ERR_SPI     = 5,
     UNOQ_ERR_MAGIC   = 6,
+    UNOQ_ERR_GPIO    = 7,
+    UNOQ_ERR_STATE   = 8,
 };
 
 static inline uint16_t unoq_crc16(const uint8_t *p, unsigned int n)

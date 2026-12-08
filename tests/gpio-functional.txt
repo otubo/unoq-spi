@@ -1,0 +1,15 @@
+PING: PASS
+Firmware: 0.2.0
+Protocol: 1
+Capabilities: 0x0007001f
+D7: value=0 direction=output
+D7: value=1 direction=output
+D7: value=1 direction=output
+D7: value=0 direction=output
+D7: value=0 direction=output
+Valid frames     17
+SPI errors       0
+Short frames     0
+CRC errors       0
+Zero returns     0
+D7: value=0 direction=input

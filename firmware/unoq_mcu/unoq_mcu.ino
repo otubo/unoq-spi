@@ -4,6 +4,7 @@
 #include <Arduino_RouterBridge.h>
 #include <zephyr/device.h>
 #include <zephyr/drivers/spi.h>
+#include <zephyr/drivers/gpio.h>
 #include "unoq_protocol.h"
 
 #define SPI_PEER DT_COMPAT_GET_ANY_STATUS_OKAY(zephyr_spi_slave)
@@ -21,6 +22,15 @@ static struct spi_buf_set tset = {&tbuf, 1};
 static struct spi_buf_set rset = {&rbuf, 1};
 
 static bool ready = false;
+
+static const struct device *const gpio =
+    DEVICE_DT_GET(DT_NODELABEL(gpiob));
+
+static constexpr uint8_t test_pin = 7;
+static constexpr uint8_t gpio_bit = 2;
+
+static bool gpio_ready = false;
+static bool gpio_output = false;
 
 static uint32_t valid_frames;
 static uint32_t spi_errors;
@@ -65,14 +75,81 @@ static void dispatch()
 
     case UNOQ_GET_VERSION:
         tx[9]  = 0;
-        tx[10] = 1;
+        tx[10] = 2;
         tx[11] = 0;
         tx[12] = UNOQ_VERSION;
         break;
 
     case UNOQ_GET_CAPS:
-        unoq_put32(tx + 9, 0x1f);
+        unoq_put32(tx + 9,
+                   gpio_ready ? 0x7001f : 0x1f);
         break;
+
+    case UNOQ_GPIO_GET:
+    case UNOQ_GPIO_SET:
+    case UNOQ_GPIO_DIR: {
+        if (rx[8] != test_pin) {
+            tx[8] = UNOQ_ERR_ARG;
+            break;
+        }
+
+        if (!gpio_ready) {
+            tx[8] = UNOQ_ERR_GPIO;
+            break;
+        }
+
+        int rc = 0;
+
+        if (op == UNOQ_GPIO_DIR) {
+            if (rx[9] > 1 || rx[10] > 1) {
+                tx[8] = UNOQ_ERR_ARG;
+                break;
+            }
+
+            gpio_flags_t flags = GPIO_INPUT;
+
+            if (rx[9])
+                flags = rx[10]
+                    ? GPIO_OUTPUT_HIGH
+                    : GPIO_OUTPUT_LOW;
+
+            rc = gpio_pin_configure(gpio, gpio_bit, flags);
+
+            if (!rc)
+                gpio_output = rx[9];
+        }
+
+        if (op == UNOQ_GPIO_SET) {
+            if (rx[9] > 1) {
+                tx[8] = UNOQ_ERR_ARG;
+                break;
+            }
+
+            if (!gpio_output) {
+                tx[8] = UNOQ_ERR_STATE;
+                break;
+            }
+
+            rc = gpio_pin_set_raw(gpio, gpio_bit, rx[9]);
+        }
+
+        if (rc < 0) {
+            tx[8] = UNOQ_ERR_GPIO;
+            break;
+        }
+
+        rc = gpio_pin_get_raw(gpio, gpio_bit);
+
+        if (rc < 0) {
+            tx[8] = UNOQ_ERR_GPIO;
+            break;
+        }
+
+        tx[9] = rc ? 1 : 0;
+        tx[10] = gpio_output ? 1 : 0;
+
+        break;
+    }
 
     case UNOQ_GET_STATS:
         switch (rx[8]) {
@@ -108,6 +185,10 @@ void setup()
 {
     Serial.begin();
 
+    if (device_is_ready(gpio))
+        gpio_ready =
+            gpio_pin_configure(gpio, gpio_bit, GPIO_INPUT) == 0;
+
     cfg.frequency = 1000000;
     cfg.operation = SPI_WORD_SET(8) | SPI_OP_MODE_SLAVE;
     cfg.slave = 0;
@@ -139,9 +220,10 @@ void loop()
             continue;
         }
 
-        if (rc == 0) {
+        if (rc == 0)
             zero_returns++;
-        } else if (rc != UNOQ_FRAME_SIZE) {
+
+        if (rc != UNOQ_FRAME_SIZE) {
             short_frames++;
             error_response(UNOQ_ERR_SPI);
             delay(5);

@@ -207,6 +207,22 @@ static int stress(unsigned long count)
     return passed == count ? 0 : -1;
 }
 
+
+static int gpio_command(uint8_t op, uint8_t arg,
+                        uint8_t value)
+{
+    uint8_t payload[6] = {7, arg, value};
+    uint8_t rx[UNOQ_FRAME_SIZE];
+
+    if (command(op, payload, rx, false))
+        return -1;
+
+    printf("D7: value=%u direction=%s\n",
+           rx[9], rx[10] ? "output" : "input");
+
+    return 0;
+}
+
 int main(int argc, char **argv)
 {
     uint8_t mode = SPI_MODE_0;
@@ -216,7 +232,7 @@ int main(int argc, char **argv)
 
     if (argc < 2) {
         fprintf(stderr,
-            "Usage: %s ping|version|caps|stats|bad-crc|stress\n",
+            "Usage: %s ping|version|caps|stats|bad-crc|stress|gpio-get|gpio-in|gpio-out|gpio-set\n",
             argv[0]);
         return 1;
     }
@@ -247,6 +263,19 @@ int main(int argc, char **argv)
         rc = stats();
     } else if (!strcmp(argv[1], "bad-crc")) {
         rc = bad_crc();
+    } else if (!strcmp(argv[1], "gpio-get")) {
+        rc = gpio_command(UNOQ_GPIO_GET, 0, 0);
+    } else if (!strcmp(argv[1], "gpio-in")) {
+        rc = gpio_command(UNOQ_GPIO_DIR, 0, 0);
+    } else if (argc == 3 &&
+               (!strcmp(argv[2], "0") ||
+                !strcmp(argv[2], "1"))) {
+        uint8_t value = argv[2][0] - '0';
+
+        if (!strcmp(argv[1], "gpio-out"))
+            rc = gpio_command(UNOQ_GPIO_DIR, 1, value);
+        else if (!strcmp(argv[1], "gpio-set"))
+            rc = gpio_command(UNOQ_GPIO_SET, value, 0);
     } else if (!strcmp(argv[1], "stress")) {
         rc = stress(10000);
     } else {
