@@ -1,0 +1,201 @@
+=== LOADING MODULE ===
+=== SWITCHING DRIVER ===
+=== BINDING UNOQ SPI ===
+=== CURRENT DRIVER ===
+/sys/bus/spi/drivers/unoq_gpio
+=== GPIO CONTROLLERS ===
+gpiochip0 [1c40000.spmi:pmic@0:gpio@c000] (10 lines)
+gpiochip1 [500000.pinctrl] (127 lines)
+gpiochip2 [a7c0000.pinctrl] (19 lines)
+gpiochip3 [unoq-stm32-gpio] (1 lines)
+=== GPIO LINES ===
+gpiochip0 - 10 lines:
+	line   0:	unnamed         	input
+	line   1:	unnamed         	output
+	line   2:	unnamed         	input
+	line   3:	unnamed         	input
+	line   4:	unnamed         	input
+	line   5:	unnamed         	input
+	line   6:	unnamed         	input
+	line   7:	unnamed         	input
+	line   8:	unnamed         	input
+	line   9:	unnamed         	output
+gpiochip1 - 127 lines:
+	line   0:	unnamed         	input consumer=kernel
+	line   1:	unnamed         	input consumer=kernel
+	line   2:	unnamed         	input
+	line   3:	unnamed         	input
+	line   4:	unnamed         	input consumer=kernel
+	line   5:	unnamed         	input consumer=kernel
+	line   6:	unnamed         	input consumer=kernel
+	line   7:	unnamed         	input consumer=kernel
+	line   8:	unnamed         	input consumer=kernel
+	line   9:	unnamed         	input consumer=kernel
+	line  10:	unnamed         	input consumer=kernel
+	line  11:	unnamed         	input consumer=kernel
+	line  12:	unnamed         	input consumer=kernel
+	line  13:	unnamed         	input consumer=kernel
+	line  14:	unnamed         	input consumer=kernel
+	line  15:	unnamed         	input consumer=kernel
+	line  16:	unnamed         	input consumer=kernel
+	line  17:	unnamed         	input consumer=kernel
+	line  18:	unnamed         	input
+	line  19:	unnamed         	input
+	line  20:	unnamed         	input
+	line  21:	unnamed         	input
+	line  22:	unnamed         	input
+	line  23:	unnamed         	input
+	line  24:	unnamed         	input
+	line  25:	unnamed         	output
+	line  26:	unnamed         	output
+	line  27:	unnamed         	input
+	line  28:	unnamed         	input
+	line  29:	unnamed         	input
+	line  30:	unnamed         	input
+	line  31:	unnamed         	input
+	line  32:	unnamed         	input
+	line  33:	unnamed         	input
+	line  34:	unnamed         	input
+	line  35:	unnamed         	input
+	line  36:	unnamed         	input active-low consumer=Volume Down
+	line  37:	unnamed         	output
+	line  38:	unnamed         	output
+	line  39:	unnamed         	output consumer=unoq:panic-red2
+	line  40:	unnamed         	output consumer=unoq:wlan-green2
+	line  41:	unnamed         	output consumer=unoq:user-red1
+	line  42:	unnamed         	output consumer=unoq:user-green1
+	line  43:	unnamed         	input
+	line  44:	unnamed         	input
+	line  45:	unnamed         	input
+	line  46:	unnamed         	input
+	line  47:	unnamed         	output consumer=unoq:bt-blue2
+	line  48:	unnamed         	input
+	line  49:	unnamed         	input
+	line  50:	unnamed         	input
+	line  51:	unnamed         	input
+	line  52:	unnamed         	input
+	line  53:	unnamed         	input
+	line  54:	unnamed         	input
+	line  55:	unnamed         	input
+	line  56:	unnamed         	input
+	line  57:	unnamed         	input
+	line  58:	unnamed         	input
+	line  59:	unnamed         	input
+	line  60:	unnamed         	output consumer=unoq:user-blue1
+	line  61:	unnamed         	input
+	line  62:	unnamed         	input
+	line  63:	unnamed         	input
+	line  64:	unnamed         	input
+	line  65:	unnamed         	input
+	line  66:	unnamed         	input
+	line  67:	unnamed         	input
+	line  68:	unnamed         	input
+	line  69:	unnamed         	input
+	line  70:	unnamed         	output
+	line  71:	unnamed         	output consumer=kernel
+	line  72:	unnamed         	input
+	line  73:	unnamed         	input
+	line  74:	unnamed         	input
+	line  75:	unnamed         	input
+	line  76:	unnamed         	input
+	line  77:	unnamed         	input
+	line  78:	unnamed         	input
+	line  79:	unnamed         	input
+	line  80:	unnamed         	input consumer=kernel
+	line  81:	unnamed         	input
+	line  82:	unnamed         	input
+	line  83:	unnamed         	input
+	line  84:	unnamed         	input
+	line  85:	unnamed         	input
+	line  86:	unnamed         	input
+	line  87:	unnamed         	output consumer=enable
+	line  88:	unnamed         	input
+	line  89:	unnamed         	input
+	line  90:	unnamed         	input
+	line  91:	unnamed         	input
+	line  92:	unnamed         	input
+	line  93:	unnamed         	input
+	line  94:	unnamed         	input
+	line  95:	unnamed         	input
+	line  96:	unnamed         	input active-low consumer=Volume Up
+	line  97:	unnamed         	input
+	line  98:	unnamed         	input
+	line  99:	unnamed         	input
+	line 100:	unnamed         	input
+	line 101:	unnamed         	input
+	line 102:	unnamed         	input
+	line 103:	unnamed         	input
+	line 104:	unnamed         	input
+	line 105:	unnamed         	input
+	line 106:	unnamed         	input
+	line 107:	unnamed         	input
+	line 108:	unnamed         	input
+	line 109:	unnamed         	input
+	line 110:	unnamed         	input
+	line 111:	unnamed         	input
+	line 112:	unnamed         	input
+	line 113:	unnamed         	input
+	line 114:	unnamed         	input
+	line 115:	unnamed         	input
+	line 116:	unnamed         	input
+	line 117:	unnamed         	input
+	line 118:	unnamed         	input
+	line 119:	unnamed         	input
+	line 120:	unnamed         	input
+	line 121:	unnamed         	input
+	line 122:	unnamed         	input
+	line 123:	unnamed         	input
+	line 124:	unnamed         	input
+	line 125:	unnamed         	input
+	line 126:	unnamed         	input
+gpiochip2 - 19 lines:
+	line   0:	unnamed         	input
+	line   1:	unnamed         	input
+	line   2:	unnamed         	input
+	line   3:	unnamed         	input
+	line   4:	unnamed         	input
+	line   5:	unnamed         	input
+	line   6:	unnamed         	input
+	line   7:	unnamed         	input
+	line   8:	unnamed         	input
+	line   9:	unnamed         	input
+	line  10:	unnamed         	input
+	line  11:	unnamed         	input
+	line  12:	unnamed         	input
+	line  13:	unnamed         	input
+	line  14:	unnamed         	input
+	line  15:	unnamed         	input
+	line  16:	unnamed         	input
+	line  17:	unnamed         	input
+	line  18:	unnamed         	input
+gpiochip3 - 1 lines:
+	line   0:	"D7"            	input
+=== KERNEL LOG ===
+[   26.157396] wlan0: associate with f0:09:0d:d3:a7:53 (try 1/3)
+[   26.186790] wlan0: RX AssocResp from f0:09:0d:d3:a7:53 (capab=0x1511 status=0 aid=3)
+[   26.265812] wlan0: associated
+[   26.269017] wlan0: Limiting TX power to 20 (23 - 3) dBm as advertised by f0:09:0d:d3:a7:53
+[   26.271316] ath: EEPROM regdomain: 0x8114
+[   26.271338] ath: EEPROM indicates we should expect a country code
+[   26.271342] ath: doing EEPROM country->regdmn map search
+[   26.271345] ath: country maps to regdmn code: 0x37
+[   26.271349] ath: Country alpha2 being used: DE
+[   26.271353] ath: Regpair used: 0x37
+[   26.271357] ath: regdomain 0x8114 dynamically updated by country element
+[   33.757392] l5: disabling
+[   33.760373] usb_vbus: disabling
+[   50.141612] gpucc-qcm2290 5990000.clock-controller: sync_state() pending due to 596a000.gmu
+[  125.589664] hdmi-audio-codec hdmi-audio-codec.1.auto: HDMI: Unknown ELD version 0
+[  125.963665]  MultiMedia1: ASoC: no backend DAIs enabled for MultiMedia1, possibly missing ALSA mixer-based routing or UCM profile
+[ 3554.416028] unoq_smoke: loading out-of-tree module taints kernel.
+[ 3554.423490] unoq: kernel module initialized
+[ 3554.573791] unoq: kernel module removed
+[ 3764.561802] unoq_spi spi0.0: UNO Q SPI transport initialized
+[ 3764.567617] unoq_spi spi0.0: Testing at 4000000 Hz
+[ 3764.898163] unoq_spi spi0.0: Results: 1000 passed, 0 failed
+[ 3764.903854] unoq_spi spi0.0: Average transfer latency: 98413 ns
+[ 3764.935356] unoq_spi spi0.0: UNO Q SPI transport removed
+[ 5041.288352] unoq_gpio spi0.0: Registered STM32 GPIO controller: D7
+=== RESTORING SPIDEV ===
+/sys/bus/spi/drivers/spidev
+crw------- 1 root root 153, 0 Dec  8 08:00 /dev/spidev0.0

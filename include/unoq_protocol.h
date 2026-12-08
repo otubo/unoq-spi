@@ -3,8 +3,13 @@
 #ifndef UNOQ_PROTOCOL_H
 #define UNOQ_PROTOCOL_H
 
+#ifdef __KERNEL__
+#include <linux/types.h>
+#include <linux/string.h>
+#else
 #include <stdint.h>
 #include <string.h>
+#endif
 
 #define UNOQ_FRAME_SIZE 16
 #define UNOQ_VERSION    1
