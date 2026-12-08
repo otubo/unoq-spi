@@ -262,12 +262,24 @@ int main(int argc, char **argv)
     speed_hz = (uint32_t)hz;
 
     if (getenv("UNOQ_RDY_SHORT_TEST")) {
+        const char *length = getenv("UNOQ_RDY_SHORT_LEN");
+        unsigned long short_len = N / 2;
+
+        if (length) {
+            char *tail;
+            errno = 0;
+            short_len = strtoul(length, &tail, 10);
+            check(!errno && *tail == 0 &&
+                  short_len > 0 && short_len < N,
+                  "Invalid short transfer length");
+        }
+
         wait_ready(req.fd, 1);
 
         struct spi_ioc_transfer tr = {
             .tx_buf = (uintptr_t)tx,
             .rx_buf = (uintptr_t)rx,
-            .len = N / 2,
+            .len = short_len,
             .speed_hz = speed_hz,
             .bits_per_word = 8,
         };
@@ -284,8 +296,8 @@ int main(int argc, char **argv)
             fail("Short SPI transfer");
 
         printf("SPI ioctl returned: %d\n", rc);
-        check(rc == N / 2, "Unexpected short transfer size");
-        check(memcmp(rx, previous, N / 2) == 0,
+        check(rc == (int)short_len, "Unexpected short transfer size");
+        check(memcmp(rx, previous, short_len) == 0,
               "Short transfer echo mismatch");
 
         struct pollfd observe = {
