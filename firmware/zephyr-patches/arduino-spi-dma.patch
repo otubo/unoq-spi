@@ -1,16 +1,7 @@
 diff --git a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
-index 942e67e..0fcb572 100644
+index 942e67e..72d2ab1 100644
 --- a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
 +++ b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
-@@ -12,7 +12,7 @@ CONFIG_PWM=y
- CONFIG_I2C_TARGET=y
- 
- CONFIG_ICACHE=y
--CONFIG_DCACHE=y
-+CONFIG_DCACHE=n
- CONFIG_CACHE_MANAGEMENT=y
- 
- CONFIG_DMA=y
 @@ -52,3 +52,4 @@ CONFIG_STM32_BACKUP_SRAM=y
  CONFIG_DYNAMIC_INTERRUPTS=y
  CONFIG_GEN_ISR_TABLES=y

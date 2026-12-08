@@ -11,11 +11,11 @@ esac
 
 cd "$(dirname "$0")/.."
 
-W="$HOME/unoq-builds/experiment.mCWM89"
+W="${UNOQ_BUILD_DIR:-$HOME/unoq-builds/cache-experiment}"
 V=arduino_uno_q_stm32u585xx
 
 CORE="$HOME/.arduino15/packages/arduino/hardware/zephyr/1.1.0"
-EXP="$W/core-experimental"
+EXP="${UNOQ_EXPERIMENTAL_CORE:-$W/core}"
 STOCK="$W/core-stock-bulk-$N"
 DEST="${BULK_DEST:-$W/bulk-$N}"
 
