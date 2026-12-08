@@ -311,6 +311,50 @@ int main(int argc, char **argv)
         else
             puts("OBSERVED: different recovery behavior");
 
+        if (getenv("UNOQ_RDY_SHORT_RECOVERY")) {
+            check(rc == 1, "DMA recovery did not rearm SPI");
+            wait_ready(req.fd, 2);
+
+            control_payload(0, "PING");
+            exchange(spi);
+
+            check(unoq_v2_validate(rx, N) == UNOQ_V2_OK,
+                  "Invalid DMA error response CRC");
+            check(rx[3] == 0 && rx[4] == 0xff &&
+                  rx[6] == 0 && rx[7] == 0,
+                  "Expected DMA abort response");
+
+            puts("DMA abort response: PASS");
+            memcpy(previous, tx, N);
+
+            wait_ready(req.fd, 3);
+            control_payload(0x71, "RDY0");
+            exchange(spi);
+
+            check(memcmp(rx, previous, N) == 0,
+                  "Post-abort PING echo mismatch");
+            memcpy(previous, tx, N);
+
+            check(poll(&observe, 1, 20) == 0,
+                  "Unexpected RDY after disable");
+
+            if (ioctl(req.fd, GPIO_V2_LINE_GET_VALUES_IOCTL,
+                      &values) < 0)
+                fail("Post-abort GPIO state");
+
+            check(!(values.bits & 1), "RDY still asserted");
+
+            speed_hz = 4000000;
+            control_payload(0, "PING");
+            exchange(spi);
+
+            check(memcmp(rx, previous, N) == 0,
+                  "Post-abort DISABLE_RDY echo mismatch");
+
+            puts("Post-abort session teardown: PASS");
+            puts("SHORT TRANSFER RECOVERY: PASS");
+        }
+
         puts("SHORT TRANSFER OBSERVATION COMPLETE");
 
         close(spi);
