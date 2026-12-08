@@ -1,0 +1,62 @@
+=== GIT STATE ===
+e464be5 spi: eliminate MCU payload copies using DMA buffer swapping
+f817561 spi: characterize bulk DMA transport up to 24 MHz
+717f09e spi: validate 12.86 Mbps bulk DMA transport
+v0.9.0
+=== PROTOCOL V1 REGRESSION ===
+CRC16 known vector: PASS
+Frame encoding and validation: PASS
+Single-bit corruption detection: 128/128 PASS
+All protocol tests passed
+=== PROTOCOL V2 C ===
+CRC32 known vector: PASS
+Payload 0 bytes: PASS
+Payload 1 bytes: PASS
+Payload 16 bytes: PASS
+Payload 64 bytes: PASS
+Payload 256 bytes: PASS
+Payload 512 bytes: PASS
+Payload 1000 bytes: PASS
+Payload 1280 bytes: PASS
+Payload 1500 bytes: PASS
+Payload 1512 bytes: PASS
+Wire endianness: PASS
+Buffer boundary validation: PASS
+Malformed frame rejection: PASS
+Single-bit corruption detection: 12288/12288 PASS
+All protocol v2 tests passed
+=== PROTOCOL V2 C++ ===
+CRC32 known vector: PASS
+Payload 0 bytes: PASS
+Payload 1 bytes: PASS
+Payload 16 bytes: PASS
+Payload 64 bytes: PASS
+Payload 256 bytes: PASS
+Payload 512 bytes: PASS
+Payload 1000 bytes: PASS
+Payload 1280 bytes: PASS
+Payload 1500 bytes: PASS
+Payload 1512 bytes: PASS
+Wire endianness: PASS
+Buffer boundary validation: PASS
+Malformed frame rejection: PASS
+Single-bit corruption detection: 12288/12288 PASS
+All protocol v2 tests passed
+=== ADDRESS AND UNDEFINED BEHAVIOR SANITIZERS ===
+CRC32 known vector: PASS
+Payload 0 bytes: PASS
+Payload 1 bytes: PASS
+Payload 16 bytes: PASS
+Payload 64 bytes: PASS
+Payload 256 bytes: PASS
+Payload 512 bytes: PASS
+Payload 1000 bytes: PASS
+Payload 1280 bytes: PASS
+Payload 1500 bytes: PASS
+Payload 1512 bytes: PASS
+Wire endianness: PASS
+Buffer boundary validation: PASS
+Malformed frame rejection: PASS
+Single-bit corruption detection: 12288/12288 PASS
+All protocol v2 tests passed
+=== ALL TESTS PASSED ===
