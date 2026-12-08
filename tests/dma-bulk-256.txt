@@ -1,0 +1,48 @@
+Frame size:  256 bytes
+Clock:       4000000 Hz (requested)
+Gap:         1000 us (requested)
+Passed:      1000/1000
+Failed:      0
+Elapsed:     1.716 s
+Throughput:  145.67 KiB/s
+Bitrate:     1.193 Mbps
+Frame size:  256 bytes
+Clock:       16000000 Hz (requested)
+Gap:         1000 us (requested)
+Passed:      1000/1000
+Failed:      0
+Elapsed:     1.324 s
+Throughput:  188.80 KiB/s
+Bitrate:     1.547 Mbps
+Frame size:  256 bytes
+Clock:       16000000 Hz (requested)
+Gap:         100 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     4.148 s
+Throughput:  602.68 KiB/s
+Bitrate:     4.937 Mbps
+Frame size:  256 bytes
+Clock:       16000000 Hz (requested)
+Gap:         50 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     3.628 s
+Throughput:  689.13 KiB/s
+Bitrate:     5.645 Mbps
+Frame size:  256 bytes
+Clock:       16000000 Hz (requested)
+Gap:         10 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     3.237 s
+Throughput:  772.24 KiB/s
+Bitrate:     6.326 Mbps
+Frame size:  256 bytes
+Clock:       16000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     2.367 s
+Throughput:  1056.39 KiB/s
+Bitrate:     8.654 Mbps
