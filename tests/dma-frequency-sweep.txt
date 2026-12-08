@@ -1,0 +1,74 @@
+18:#define SPEED 4000000
+38:        .speed_hz = SPEED,
+
+================================
+SPI FREQUENCY: 1000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 7.930 seconds
+FREQUENCY 1000000: PASS
+
+================================
+SPI FREQUENCY: 4000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.793 seconds
+FREQUENCY 4000000: PASS
+
+================================
+SPI FREQUENCY: 5000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.642 seconds
+FREQUENCY 5000000: PASS
+
+================================
+SPI FREQUENCY: 6000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.541 seconds
+FREQUENCY 6000000: PASS
+
+================================
+SPI FREQUENCY: 8000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.410 seconds
+FREQUENCY 8000000: PASS
+
+================================
+SPI FREQUENCY: 10000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.339 seconds
+FREQUENCY 10000000: PASS
+
+================================
+SPI FREQUENCY: 12000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.296 seconds
+FREQUENCY 12000000: PASS
+
+================================
+SPI FREQUENCY: 16000000 Hz
+================================
+Passed: 10000/10000
+Failed: 0
+Elapsed: 5.239 seconds
+FREQUENCY 16000000: PASS
+
+=== RECOVERY TEST AT 4 MHz ===
+PING: PASS
+Valid frames     160017
+SPI errors       0
+Short frames     0
+CRC errors       0
+Zero returns     0

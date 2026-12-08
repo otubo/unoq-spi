@@ -1,0 +1,123 @@
+=== ENDURANCE RUN 1/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 2/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 3/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 4/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 5/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 6/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 7/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 8/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 9/10 ===
+Passed: 10000/10000
+Failed: 0
+=== ENDURANCE RUN 10/10 ===
+Passed: 10000/10000
+Failed: 0
+Valid frames     360027
+SPI errors       0
+Short frames     0
+CRC errors       0
+Zero returns     0
+=== GPIO REGRESSION ===
+=== LOADING MODULE ===
+=== SWITCHING DRIVER ===
+=== BINDING UNOQ SPI ===
+=== CURRENT DRIVER ===
+/sys/bus/spi/drivers/unoq_gpio
+gpiochip0 [1c40000.spmi:pmic@0:gpio@c000] (10 lines)
+gpiochip1 [500000.pinctrl] (127 lines)
+gpiochip2 [a7c0000.pinctrl] (19 lines)
+gpiochip3 [unoq-stm32-gpio] (6 lines)
+gpiochip3 - 6 lines:
+	line   0:	"D7"            	input
+	line   1:	"D2"            	input
+	line   2:	"D3"            	input
+	line   3:	"D6"            	input
+	line   4:	"D8"            	input
+	line   5:	"D9"            	input
+=== TESTING D7 ===
+D7: expected=1 actual=1 PASS
+D7: expected=0 actual=0 PASS
+=== TESTING D2 ===
+D2: expected=1 actual=1 PASS
+D2: expected=0 actual=0 PASS
+=== TESTING D3 ===
+D3: expected=1 actual=1 PASS
+D3: expected=0 actual=0 PASS
+=== TESTING D6 ===
+D6: expected=1 actual=1 PASS
+D6: expected=0 actual=0 PASS
+=== TESTING D8 ===
+D8: expected=1 actual=1 PASS
+D8: expected=0 actual=0 PASS
+=== TESTING D9 ===
+D9: expected=1 actual=1 PASS
+D9: expected=0 actual=0 PASS
+=== INDEPENDENT LINE STATE TEST ===
+D7: expected=1 actual=1 PASS
+D2: expected=0 actual=0 PASS
+D3: expected=1 actual=1 PASS
+D6: expected=0 actual=0 PASS
+D8: expected=1 actual=1 PASS
+D9: expected=0 actual=0 PASS
+D7: expected=0 actual=0 PASS
+D2: expected=1 actual=1 PASS
+D3: expected=0 actual=0 PASS
+D6: expected=1 actual=1 PASS
+D8: expected=0 actual=0 PASS
+D9: expected=1 actual=1 PASS
+=== RESTORING INPUT MODE ===
+"D7"=inactive "D2"=active "D3"=inactive "D6"=active "D8"=inactive "D9"=active
+gpiochip3 - 6 lines:
+	line   0:	"D7"            	input
+	line   1:	"D2"            	input
+	line   2:	"D3"            	input
+	line   3:	"D6"            	input
+	line   4:	"D8"            	input
+	line   5:	"D9"            	input
+=== ALL MULTI-GPIO TESTS PASSED ===
+=== KERNEL LOG ===
+[ 3764.567617] unoq_spi spi0.0: Testing at 4000000 Hz
+[ 3764.898163] unoq_spi spi0.0: Results: 1000 passed, 0 failed
+[ 3764.903854] unoq_spi spi0.0: Average transfer latency: 98413 ns
+[ 3764.935356] unoq_spi spi0.0: UNO Q SPI transport removed
+[ 5041.288352] unoq_gpio spi0.0: Registered STM32 GPIO controller: D7
+[ 5190.160049] unoq_gpio spi0.0: Registered STM32 GPIO controller: D7
+[ 5445.729334] unoq_gpio spi0.0: Registered STM32 GPIO controller: 6 lines
+[ 5575.220402] unoq_gpio spi0.0: Registered STM32 GPIO controller: 6 lines
+[ 5860.614096] wlan0: deauthenticating from f0:09:0d:d3:a7:53 by local choice (Reason: 3=DEAUTH_LEAVING)
+[ 5877.524482] wlan0: authenticate with f0:09:0d:d3:a7:53 (local address=14:b5:cd:0f:9e:4d)
+[ 5877.532715] wlan0: send auth to f0:09:0d:d3:a7:53 (try 1/3)
+[ 5877.548695] wlan0: authenticated
+[ 5877.553630] wlan0: associate with f0:09:0d:d3:a7:53 (try 1/3)
+[ 5877.570629] wlan0: RX AssocResp from f0:09:0d:d3:a7:53 (capab=0x1511 status=0 aid=3)
+[ 5877.647979] wlan0: associated
+[ 5877.651219] wlan0: Limiting TX power to 20 (23 - 3) dBm as advertised by f0:09:0d:d3:a7:53
+[ 5877.653482] ath: EEPROM regdomain: 0x8114
+[ 5877.653538] ath: EEPROM indicates we should expect a country code
+[ 5877.653547] ath: doing EEPROM country->regdmn map search
+[ 5877.653554] ath: country maps to regdmn code: 0x37
+[ 5877.653563] ath: Country alpha2 being used: DE
+[ 5877.653570] ath: Regpair used: 0x37
+[ 5877.653578] ath: regdomain 0x8114 dynamically updated by country element
+[ 9030.542615] unoq_gpio spi0.0: Registered STM32 GPIO controller: 6 lines
+[ 9837.130823] unoq_gpio spi0.0: Registered STM32 GPIO controller: 6 lines
+=== RESTORING SPIDEV ===
+"D7"=inactive "D2"=active "D3"=inactive "D6"=inactive "D8"=inactive "D9"=active
+/sys/bus/spi/drivers/spidev
+crw------- 1 root root 153, 0 Dec  8 09:20 /dev/spidev0.0
