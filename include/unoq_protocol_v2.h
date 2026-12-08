@@ -192,8 +192,8 @@ static inline int unoq_v2_encode(
     return UNOQ_V2_OK;
 }
 
-static inline int unoq_v2_validate(
-    const uint8_t *p, unsigned int size)
+static inline int unoq_v2_validate_crc(
+    const uint8_t *p, unsigned int size, uint32_t crc)
 {
     if (!p)
         return UNOQ_V2_ERR_ARG;
@@ -202,7 +202,7 @@ static inline int unoq_v2_validate(
         return UNOQ_V2_ERR_SIZE;
 
     if (unoq_v2_get32(p + UNOQ_V2_CRC_OFFSET) !=
-        unoq_v2_crc32(p, UNOQ_V2_CRC_OFFSET))
+        crc)
         return UNOQ_V2_ERR_CRC;
 
     if (p[0] != 0x55 || p[1] != 0x51)
@@ -221,6 +221,17 @@ static inline int unoq_v2_validate(
         return UNOQ_V2_ERR_RESERVED;
 
     return UNOQ_V2_OK;
+}
+
+static inline int unoq_v2_validate(
+    const uint8_t *p, unsigned int size)
+{
+    if (!p)
+        return UNOQ_V2_ERR_ARG;
+    if (size != UNOQ_V2_FRAME_SIZE)
+        return UNOQ_V2_ERR_SIZE;
+    return unoq_v2_validate_crc(
+        p, size, unoq_v2_crc32(p, UNOQ_V2_CRC_OFFSET));
 }
 
 static inline int unoq_v2_decode(

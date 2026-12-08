@@ -1,0 +1,35 @@
+CRC32 known vector: PASS
+Payload 0 bytes: PASS
+Payload 1 bytes: PASS
+Payload 16 bytes: PASS
+Payload 64 bytes: PASS
+Payload 256 bytes: PASS
+Payload 512 bytes: PASS
+Payload 1000 bytes: PASS
+Payload 1280 bytes: PASS
+Payload 1500 bytes: PASS
+Payload 1512 bytes: PASS
+Wire endianness: PASS
+Buffer boundary validation: PASS
+Malformed frame rejection: PASS
+Single-bit corruption detection: 12288/12288 PASS
+All protocol v2 tests passed
+CRC32 known vector: PASS
+Payload 0 bytes: PASS
+Payload 1 bytes: PASS
+Payload 16 bytes: PASS
+Payload 64 bytes: PASS
+Payload 256 bytes: PASS
+Payload 512 bytes: PASS
+Payload 1000 bytes: PASS
+Payload 1280 bytes: PASS
+Payload 1500 bytes: PASS
+Payload 1512 bytes: PASS
+Wire endianness: PASS
+Buffer boundary validation: PASS
+Malformed frame rejection: PASS
+Single-bit corruption detection: 12288/12288 PASS
+All protocol v2 tests passed
+Sketch uses 69416 bytes (8%) of program storage space. Maximum is 786432 bytes.
+Global variables use 30732 bytes (11%) of dynamic memory, leaving 231412 bytes for local variables. Maximum is 262144 bytes.
+HARDWARE CRC TRANSPORT: READY
