@@ -1,0 +1,15 @@
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 62
+UNOQ MODEM DAEMON: READY
+lrwxrwxrwx 1 root root 10 Dec  8 16:08 /dev/unoq-modem -> /dev/pts/3
+Application TX: 8192 bytes
+Application RX: 8192 bytes
+Elapsed: 0.885 seconds
+Payload bitrate: 74040 bit/s
+VIRTUAL SERIAL DEVICE: PASS
+UART TX bytes: 8192
+UART RX bytes: 8192
+SPI transactions: 116
+Pipeline/retries: 58
+Next sequence: 120
+=== UNOQ MODEM DAEMON TEST: PASS ===

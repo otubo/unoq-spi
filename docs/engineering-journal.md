@@ -87,3 +87,13 @@ Kernel source commit:
 - Verify 128 bytes transmitted and received with zero errors
   and byte-for-byte payload integrity.
 - Confirm simultaneous availability of SPI and UART DMA.
+
+## Linux virtual serial device
+
+- Extract a reusable SPI UART transport library.
+- Implement unoq-modemd using a Linux pseudo-terminal.
+- Expose the STM32 USART as /dev/unoq-modem.
+- Validate 8192 pseudorandom binary bytes end-to-end.
+- Verify zero data corruption or duplication.
+- Achieve 74040 bit/s application payload throughput.
+- Complete 116 SPI transactions in the test.
