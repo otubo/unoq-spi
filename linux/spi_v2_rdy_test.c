@@ -260,6 +260,65 @@ int main(int argc, char **argv)
     exchange(spi);
     memcpy(previous, tx, N);
     speed_hz = (uint32_t)hz;
+
+    if (getenv("UNOQ_RDY_SHORT_TEST")) {
+        wait_ready(req.fd, 1);
+
+        struct spi_ioc_transfer tr = {
+            .tx_buf = (uintptr_t)tx,
+            .rx_buf = (uintptr_t)rx,
+            .len = N / 2,
+            .speed_hz = speed_hz,
+            .bits_per_word = 8,
+        };
+
+        puts("=== SHORT TRANSFER INJECTION ===");
+        printf("Expected frame size: %u\n", N);
+        printf("Injected transfer size: %u\n", tr.len);
+        fflush(stdout);
+
+        memset(rx, 0, N);
+        int rc = ioctl(spi, SPI_IOC_MESSAGE(1), &tr);
+
+        if (rc < 0)
+            fail("Short SPI transfer");
+
+        printf("SPI ioctl returned: %d\n", rc);
+        check(rc == N / 2, "Unexpected short transfer size");
+        check(memcmp(rx, previous, N / 2) == 0,
+              "Short transfer echo mismatch");
+
+        struct pollfd observe = {
+            .fd = req.fd,
+            .events = POLLIN,
+        };
+
+        rc = poll(&observe, 1, 500);
+        check(rc >= 0, "RDY observation poll");
+
+        printf("New RDY event within 500ms: %s\n",
+               rc == 1 ? "yes" : "no");
+
+        if (ioctl(req.fd, GPIO_V2_LINE_GET_VALUES_IOCTL,
+                  &values) < 0)
+            fail("RDY observation");
+
+        printf("RDY level: %s\n",
+               values.bits & 1 ? "HIGH" : "LOW");
+
+        if (rc == 0 && (values.bits & 1))
+            puts("OBSERVED: DMA transaction remains armed");
+        else
+            puts("OBSERVED: different recovery behavior");
+
+        puts("SHORT TRANSFER OBSERVATION COMPLETE");
+
+        close(spi);
+        close(req.fd);
+        close(chip);
+        return EXIT_SUCCESS;
+    }
+
     printf("SPI clock: %u Hz (requested)\n", speed_hz);
     printf("Frames: %u\n", frames);
     check(clock_gettime(CLOCK_MONOTONIC, &start) == 0,

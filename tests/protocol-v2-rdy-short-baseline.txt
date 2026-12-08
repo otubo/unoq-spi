@@ -1,0 +1,12 @@
+=== ENABLE_RDY ===
+=== SHORT TRANSFER INJECTION ===
+Expected frame size: 1536
+Injected transfer size: 768
+SPI ioctl returned: 768
+New RDY event within 500ms: no
+RDY level: HIGH
+OBSERVED: DMA transaction remains armed
+SHORT TRANSFER OBSERVATION COMPLETE
+=== GPIO STATE AFTER SHORT TRANSFER ===
+gpiochip1 70	unnamed         	input
+"70"=active
