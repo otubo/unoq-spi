@@ -17,7 +17,7 @@ V=arduino_uno_q_stm32u585xx
 CORE="$HOME/.arduino15/packages/arduino/hardware/zephyr/1.1.0"
 EXP="$W/core-experimental"
 STOCK="$W/core-stock-bulk-$N"
-DEST="$W/bulk-$N"
+DEST="${BULK_DEST:-$W/bulk-$N}"
 
 test -d "$CORE"
 test -d "$EXP"

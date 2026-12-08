@@ -44,11 +44,14 @@ void loop()
         int rc = spi_transceive(bus, &cfg, &tset, &rset);
 
         if (rc != N) {
-            memset(tx, 0, N);
+            memset(tbuf.buf, 0, N);
             delay(5);
             continue;
         }
 
-        memcpy(tx, rx, N);
+        // Swap DMA buffers after synchronous completion.
+        void *tmp = tbuf.buf;
+        tbuf.buf = rbuf.buf;
+        rbuf.buf = tmp;
     }
 }
