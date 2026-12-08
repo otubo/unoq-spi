@@ -1,0 +1,45 @@
+=== ATTEMPT 1 ===
+Invalid UART report: -4
+=== RAW FRAME HEADER ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+=== RAW FRAME TAIL ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+Stored CRC:     ffffffff
+Calculated CRC: f2ce997c
+Nonzero padding: 1496 bytes
+Unverified UART status: -1
+Unverified TX bytes: 4294967295
+Unverified RX bytes: 4294967295
+=== ATTEMPT 2 ===
+Invalid UART report: -4
+=== RAW FRAME HEADER ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+=== RAW FRAME TAIL ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+Stored CRC:     ffffffff
+Calculated CRC: f2ce997c
+Nonzero padding: 1496 bytes
+Unverified UART status: -1
+Unverified TX bytes: 4294967295
+Unverified RX bytes: 4294967295
+=== ATTEMPT 3 ===
+Invalid UART report: -4
+=== RAW FRAME HEADER ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+=== RAW FRAME TAIL ===
+ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff ff
+Stored CRC:     ffffffff
+Calculated CRC: f2ce997c
+Nonzero padding: 1496 bytes
+Unverified UART status: -1
+Unverified TX bytes: 4294967295
+Unverified RX bytes: 4294967295

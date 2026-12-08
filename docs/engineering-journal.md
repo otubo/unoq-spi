@@ -73,3 +73,17 @@ Kernel source commit:
 - Independent processor reboot safety requires validation.
 - USB router persistence requires cold-boot validation.
 - Simulated CRC faults do not establish physical DMA fault tolerance.
+
+## Physical UART DMA validation
+
+- Connect Arduino D1 (TX) directly to D0 (RX).
+- Compile asynchronous UART loopback firmware.
+- Initially observe SPI frames filled entirely with 0xff.
+- Inspect Cortex-M33 registers through OpenOCD.
+- Find no active processor fault.
+- Resolve the PC to the Zephyr PendSV context switch handler.
+- Discover missing explicit initialization of deferred SPI3.
+- Correct the sketch and successfully repeat the experiment.
+- Verify 128 bytes transmitted and received with zero errors
+  and byte-for-byte payload integrity.
+- Confirm simultaneous availability of SPI and UART DMA.

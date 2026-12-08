@@ -1,0 +1,35 @@
+gpiochip1 70	unnamed         	input
+Open On-Chip Debugger 0.12.0+dev-ge6a2c12f4 (2025-05-22-15:51)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+debug_level: 2
+clock_config
+Info : Linux GPIOD JTAG/SWD bitbang driver (libgpiod v2)
+Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+Info : SWD DPIDR 0x0be12477
+Info : [stm32u5.ap0] Examination succeed
+Info : [stm32u5.cpu] Cortex-M33 r0p4 processor detected
+Info : [stm32u5.cpu] target has 8 breakpoints, 4 watchpoints
+Info : [stm32u5.cpu] Examination succeed
+Info : [stm32u5.ap0] gdb port disabled
+Info : [stm32u5.cpu] starting gdb server on 3333
+Info : Listening on port 3333 for gdb connections
+background polling: on
+TAP: stm32u5.cpu (enabled)
+CPU in Non-Secure state
+[stm32u5.cpu] halted due to debug-request, current mode: Handler PendSV
+xPSR: 0x6900000e pc: 0x08007cce msp: 0x20002d00
+[stm32u5.cpu] halted due to debug-request, current mode: Handler PendSV
+xPSR: 0x6900000e pc: 0x08007cce msp: 0x20002d00
+background polling: on
+TAP: stm32u5.cpu (enabled)
+pc (/32): 0x08007cce
+lr (/32): 0xffffffbc
+sp (/32): 0x20002d00
+xpsr (/32): 0x6900000e
+primask (/1): 0x00
+basepri (/8): 0x00
+0xe000edf0: 00030003
+0xe000ed28: 00000000 00000000 00000000 2000199d 2000199d
+shutdown command invoked
