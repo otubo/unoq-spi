@@ -187,3 +187,38 @@ session synchronization and congestion management.
 The cumulative Arduino core patch supersedes the earlier UART DMA
 variant patch. Circular DMA, queue management, idle polling and
 automatic session synchronization remain future improvements.
+
+## v0.21.0 - Linux transport performance tuning
+
+- Implemented adaptive PTY polling with a 1-5 ms idle backoff.
+- Reduced observed idle daemon CPU usage from 18.5% to approximately 6.2%.
+- Replaced host bitwise CRC32 with a 256-entry lookup table.
+- Implemented payload-dependent UART TX pacing with a 200 us guard.
+- Increased PPP hardware relay batching from 256 to 1024 bytes.
+- Strict variable-size UART regression: 84133 bytes, exact TX/RX.
+- Batched UART regression: 167644 bytes, 284908 bit/s, exact TX/RX.
+- TCP benchmark: 24529 to 33591 bytes/s, approximately 36.9% improvement.
+- TCP payload integrity verified using SHA256 and byte comparison.
+- PFIFO 64: 34658 bytes/s, idle RTT 14.282 ms, loaded RTT 574.072 ms.
+- PFIFO 8: 34687 bytes/s, idle RTT 14.833 ms, loaded RTT 592.303 ms.
+- Reducing the queue limit did not resolve loaded latency.
+- No packet loss or qdisc drops during the controlled latency tests.
+- Final gateway UART TX/RX/relay bytes: 1776429 each.
+- Final gateway SPI transactions: 127878.
+- RDY shutdown and original network restoration completed.
+- No STM32 firmware changes.
+
+One adaptive polling regression reported 256 unexpected RX bytes.
+Subsequent strict regressions did not reproduce the anomaly.
+The root cause remains unconfirmed.
+
+### Deferred work
+
+- Build external Linux traffic-control modules against kernel
+  7.0.0-g122c2c22d838, reusing the PPP module build infrastructure.
+- Evaluate sch_fq_codel, sch_codel, sch_fq and sch_cake.
+- Investigate buffering across PTY, PPP and hardware relay layers.
+- Evaluate fair queueing and active queue management under load.
+- Implement automatic session synchronization and exclusive ownership.
+- Eliminate redundant SPI pipeline transactions where safe.
+- Integrate and validate a physical LTE modem.

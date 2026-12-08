@@ -104,7 +104,7 @@ try:
                 continue
 
             try:
-                data = os.read(masters[i], 256)
+                data = os.read(masters[i], 1024)
             except BlockingIOError:
                 continue
 

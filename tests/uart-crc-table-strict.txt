@@ -1,0 +1,26 @@
+UNOQ MODEM DAEMON: READY
+PASS: 128 blocks, 10001 bytes
+PASS: 256 blocks, 21031 bytes
+PASS: 384 blocks, 31095 bytes
+PASS: 512 blocks, 42063 bytes
+PASS: 640 blocks, 52190 bytes
+PASS: 768 blocks, 63096 bytes
+PASS: 896 blocks, 73347 bytes
+PASS: 1024 blocks, 84133 bytes
+Verified bytes: 84133
+Elapsed: 9.715s
+Throughput: 69281 bit/s
+VARIABLE UART PTY: PASS
+=== DAEMON FINAL STATISTICS ===
+RDY START: PASS
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 534378
+UNOQ MODEM DAEMON: READY
+RDY STOP: PASS
+RDY events: 6879
+UART TX bytes: 84133
+UART RX bytes: 84133
+SPI transactions: 6878
+Pipeline/retries: 3439
+Next sequence: 537817
+gpiochip1 70	unnamed         	input

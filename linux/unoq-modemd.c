@@ -138,7 +138,26 @@ int main(int argc, char **argv)
     printf("Initial sequence: %u\n", seq);
     puts("UNOQ MODEM DAEMON: READY");
 
+    unsigned int idle_ms = 0;
+
     while (running) {
+        if (idle_ms) {
+            struct pollfd pfd = {
+                .fd = master,
+                .events = POLLIN,
+            };
+
+            int ready = poll(&pfd, 1, (int)idle_ms);
+
+            if (ready < 0 && errno != EINTR) {
+                perror("PTY poll");
+                goto done;
+            }
+
+            if (!running)
+                break;
+        }
+
         uint8_t tx[CHUNK];
         uint8_t rx[CHUNK];
 
@@ -171,6 +190,11 @@ int main(int argc, char **argv)
         }
 
         rx_bytes += count;
+
+        if (n || count)
+            idle_ms = 0;
+        else if (idle_ms < 5)
+            idle_ms++;
     }
 
     result = 0;
