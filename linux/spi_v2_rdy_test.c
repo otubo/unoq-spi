@@ -194,6 +194,8 @@ int main(int argc, char **argv)
     struct timespec start, finish;
     const int stall_test = getenv("UNOQ_RDY_STALL_TEST") != NULL;
     unsigned int stalls = 0;
+    const int crc_test = getenv("UNOQ_RDY_CRC_TEST") != NULL;
+    unsigned int faults = 0;
     int chip = open("/dev/gpiochip1", O_RDONLY);
     if (chip < 0)
         fail("GPIO chip");
@@ -268,7 +270,7 @@ int main(int argc, char **argv)
             stalls++;
         }
 
-        wait_ready(req.fd, i + 1);
+        wait_ready(req.fd, i + 1 + faults);
         if (crash && i == 10 &&
             strcmp(crash, "before-transfer") == 0)
             inject_crash(crash);
@@ -292,13 +294,66 @@ int main(int argc, char **argv)
             tx[20 + j] = (uint8_t)(i * 31 + j);
 
         seal();
+
+        int injected = crc_test && i % 997 == 10;
+
+        if (injected) {
+            uint8_t saved[N];
+            const char *fault;
+
+            memcpy(saved, tx, N);
+
+            switch (faults % 5) {
+            case 0:
+                fault = "magic";
+                tx[0] ^= 1;
+                break;
+            case 1:
+                fault = "payload";
+                tx[20] ^= 1;
+                break;
+            case 2:
+                fault = "padding";
+                tx[1520] ^= 1;
+                break;
+            case 3:
+                fault = "crc32";
+                tx[N - 1] ^= 1;
+                break;
+            default:
+                fault = "invalid-disable";
+                control_payload(0x71, "RDY0");
+                tx[N - 1] ^= 1;
+                break;
+            }
+
+            printf("INJECT: frame=%u fault=%s\n", i, fault);
+            fflush(stdout);
+
+            exchange(spi);
+            check(memcmp(rx, previous, N) == 0,
+                  "Previous echo before corrupted frame");
+
+            memcpy(tx, saved, N);
+            faults++;
+
+            wait_ready(req.fd, i + 1 + faults);
+        }
+
         exchange(spi);
 
         if (crash && i == 10 &&
             strcmp(crash, "after-transfer") == 0)
             inject_crash(crash);
 
-        if (memcmp(rx, previous, N) != 0) {
+        if (injected) {
+            check(unoq_v2_validate(rx, N) == UNOQ_V2_OK,
+                  "Invalid error response CRC");
+            check(rx[3] == 0 && rx[4] == 0xfe &&
+                  rx[6] == 0 && rx[7] == 0,
+                  "Expected CRC rejection response");
+            puts("Corrupted frame rejected: PASS");
+        } else if (memcmp(rx, previous, N) != 0) {
             fprintf(stderr, "FAIL: echo mismatch at frame %u\n", i);
             return EXIT_FAILURE;
         }
@@ -317,11 +372,11 @@ int main(int argc, char **argv)
     printf("Payload bitrate: %.3f Mbps\n",
            frames * 1500.0 * 8 / elapsed / 1e6);
     printf("Mean transaction time: %.3f us\n",
-           elapsed * 1e6 / (frames + 1));
-    printf("RDY events: %u\n", frames + 1);
+           elapsed * 1e6 / (frames + 1 + faults));
+    printf("RDY events: %u\n", frames + 1 + faults);
     printf("Payload frames verified: %u/%u\n", frames, frames);
     puts("=== DISABLE_RDY ===");
-    wait_ready(req.fd, frames + 2);
+    wait_ready(req.fd, frames + 2 + faults);
     memset(tx, 0, N);
     tx[0] = 0x55;
     tx[1] = 0x51;
@@ -360,6 +415,7 @@ int main(int argc, char **argv)
     puts("Legacy mode: PASS");
     puts("RDY session closed: PASS");
     printf("Injected scheduling stalls: %u\n", stalls);
+    printf("Corrupted frames rejected: %u\n", faults);
     puts("RDY HANDSHAKE: PASS");
 
     close(spi);

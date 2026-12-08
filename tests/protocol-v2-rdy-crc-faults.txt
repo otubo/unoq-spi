@@ -1,0 +1,460 @@
+=== CRC FAULT INJECTION ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+ENABLE_RDY echo: PASS
+INJECT: frame=10 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=1007 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=2004 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=3001 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=3998 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=4995 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=5992 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=6989 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=7986 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=8983 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=9980 fault=magic
+Corrupted frame rejected: PASS
+Elapsed: 7.573275 s
+Payload bitrate: 15.845 Mbps
+Mean transaction time: 756.420 us
+RDY events: 10012
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+Corrupted frames rejected: 11
+RDY HANDSHAKE: PASS
+=== COMBINED CRC AND SCHEDULING FAULTS ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 100000
+INJECT: frame=0 phase=before-event delay=100ms
+ENABLE_RDY echo: PASS
+INJECT: frame=10 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=499 phase=before-transfer delay=100ms
+INJECT: frame=997 phase=before-event delay=100ms
+INJECT: frame=1007 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=1496 phase=before-transfer delay=100ms
+INJECT: frame=1994 phase=before-event delay=100ms
+INJECT: frame=2004 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=2493 phase=before-transfer delay=100ms
+INJECT: frame=2991 phase=before-event delay=100ms
+INJECT: frame=3001 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=3490 phase=before-transfer delay=100ms
+INJECT: frame=3988 phase=before-event delay=100ms
+INJECT: frame=3998 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=4487 phase=before-transfer delay=100ms
+INJECT: frame=4985 phase=before-event delay=100ms
+INJECT: frame=4995 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=5484 phase=before-transfer delay=100ms
+INJECT: frame=5982 phase=before-event delay=100ms
+INJECT: frame=5992 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=6481 phase=before-transfer delay=100ms
+INJECT: frame=6979 phase=before-event delay=100ms
+INJECT: frame=6989 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=7478 phase=before-transfer delay=100ms
+INJECT: frame=7976 phase=before-event delay=100ms
+INJECT: frame=7986 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=8475 phase=before-transfer delay=100ms
+INJECT: frame=8973 phase=before-event delay=100ms
+INJECT: frame=8983 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=9472 phase=before-transfer delay=100ms
+INJECT: frame=9970 phase=before-event delay=100ms
+INJECT: frame=9980 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=10469 phase=before-transfer delay=100ms
+INJECT: frame=10967 phase=before-event delay=100ms
+INJECT: frame=10977 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=11466 phase=before-transfer delay=100ms
+INJECT: frame=11964 phase=before-event delay=100ms
+INJECT: frame=11974 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=12463 phase=before-transfer delay=100ms
+INJECT: frame=12961 phase=before-event delay=100ms
+INJECT: frame=12971 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=13460 phase=before-transfer delay=100ms
+INJECT: frame=13958 phase=before-event delay=100ms
+INJECT: frame=13968 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=14457 phase=before-transfer delay=100ms
+INJECT: frame=14955 phase=before-event delay=100ms
+INJECT: frame=14965 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=15454 phase=before-transfer delay=100ms
+INJECT: frame=15952 phase=before-event delay=100ms
+INJECT: frame=15962 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=16451 phase=before-transfer delay=100ms
+INJECT: frame=16949 phase=before-event delay=100ms
+INJECT: frame=16959 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=17448 phase=before-transfer delay=100ms
+INJECT: frame=17946 phase=before-event delay=100ms
+INJECT: frame=17956 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=18445 phase=before-transfer delay=100ms
+INJECT: frame=18943 phase=before-event delay=100ms
+INJECT: frame=18953 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=19442 phase=before-transfer delay=100ms
+INJECT: frame=19940 phase=before-event delay=100ms
+INJECT: frame=19950 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=20439 phase=before-transfer delay=100ms
+INJECT: frame=20937 phase=before-event delay=100ms
+INJECT: frame=20947 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=21436 phase=before-transfer delay=100ms
+INJECT: frame=21934 phase=before-event delay=100ms
+INJECT: frame=21944 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=22433 phase=before-transfer delay=100ms
+INJECT: frame=22931 phase=before-event delay=100ms
+INJECT: frame=22941 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=23430 phase=before-transfer delay=100ms
+INJECT: frame=23928 phase=before-event delay=100ms
+INJECT: frame=23938 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=24427 phase=before-transfer delay=100ms
+INJECT: frame=24925 phase=before-event delay=100ms
+INJECT: frame=24935 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=25424 phase=before-transfer delay=100ms
+INJECT: frame=25922 phase=before-event delay=100ms
+INJECT: frame=25932 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=26421 phase=before-transfer delay=100ms
+INJECT: frame=26919 phase=before-event delay=100ms
+INJECT: frame=26929 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=27418 phase=before-transfer delay=100ms
+INJECT: frame=27916 phase=before-event delay=100ms
+INJECT: frame=27926 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=28415 phase=before-transfer delay=100ms
+INJECT: frame=28913 phase=before-event delay=100ms
+INJECT: frame=28923 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=29412 phase=before-transfer delay=100ms
+INJECT: frame=29910 phase=before-event delay=100ms
+INJECT: frame=29920 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=30409 phase=before-transfer delay=100ms
+INJECT: frame=30907 phase=before-event delay=100ms
+INJECT: frame=30917 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=31406 phase=before-transfer delay=100ms
+INJECT: frame=31904 phase=before-event delay=100ms
+INJECT: frame=31914 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=32403 phase=before-transfer delay=100ms
+INJECT: frame=32901 phase=before-event delay=100ms
+INJECT: frame=32911 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=33400 phase=before-transfer delay=100ms
+INJECT: frame=33898 phase=before-event delay=100ms
+INJECT: frame=33908 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=34397 phase=before-transfer delay=100ms
+INJECT: frame=34895 phase=before-event delay=100ms
+INJECT: frame=34905 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=35394 phase=before-transfer delay=100ms
+INJECT: frame=35892 phase=before-event delay=100ms
+INJECT: frame=35902 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=36391 phase=before-transfer delay=100ms
+INJECT: frame=36889 phase=before-event delay=100ms
+INJECT: frame=36899 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=37388 phase=before-transfer delay=100ms
+INJECT: frame=37886 phase=before-event delay=100ms
+INJECT: frame=37896 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=38385 phase=before-transfer delay=100ms
+INJECT: frame=38883 phase=before-event delay=100ms
+INJECT: frame=38893 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=39382 phase=before-transfer delay=100ms
+INJECT: frame=39880 phase=before-event delay=100ms
+INJECT: frame=39890 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=40379 phase=before-transfer delay=100ms
+INJECT: frame=40877 phase=before-event delay=100ms
+INJECT: frame=40887 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=41376 phase=before-transfer delay=100ms
+INJECT: frame=41874 phase=before-event delay=100ms
+INJECT: frame=41884 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=42373 phase=before-transfer delay=100ms
+INJECT: frame=42871 phase=before-event delay=100ms
+INJECT: frame=42881 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=43370 phase=before-transfer delay=100ms
+INJECT: frame=43868 phase=before-event delay=100ms
+INJECT: frame=43878 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=44367 phase=before-transfer delay=100ms
+INJECT: frame=44865 phase=before-event delay=100ms
+INJECT: frame=44875 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=45364 phase=before-transfer delay=100ms
+INJECT: frame=45862 phase=before-event delay=100ms
+INJECT: frame=45872 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=46361 phase=before-transfer delay=100ms
+INJECT: frame=46859 phase=before-event delay=100ms
+INJECT: frame=46869 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=47358 phase=before-transfer delay=100ms
+INJECT: frame=47856 phase=before-event delay=100ms
+INJECT: frame=47866 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=48355 phase=before-transfer delay=100ms
+INJECT: frame=48853 phase=before-event delay=100ms
+INJECT: frame=48863 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=49352 phase=before-transfer delay=100ms
+INJECT: frame=49850 phase=before-event delay=100ms
+INJECT: frame=49860 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=50349 phase=before-transfer delay=100ms
+INJECT: frame=50847 phase=before-event delay=100ms
+INJECT: frame=50857 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=51346 phase=before-transfer delay=100ms
+INJECT: frame=51844 phase=before-event delay=100ms
+INJECT: frame=51854 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=52343 phase=before-transfer delay=100ms
+INJECT: frame=52841 phase=before-event delay=100ms
+INJECT: frame=52851 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=53340 phase=before-transfer delay=100ms
+INJECT: frame=53838 phase=before-event delay=100ms
+INJECT: frame=53848 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=54337 phase=before-transfer delay=100ms
+INJECT: frame=54835 phase=before-event delay=100ms
+INJECT: frame=54845 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=55334 phase=before-transfer delay=100ms
+INJECT: frame=55832 phase=before-event delay=100ms
+INJECT: frame=55842 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=56331 phase=before-transfer delay=100ms
+INJECT: frame=56829 phase=before-event delay=100ms
+INJECT: frame=56839 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=57328 phase=before-transfer delay=100ms
+INJECT: frame=57826 phase=before-event delay=100ms
+INJECT: frame=57836 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=58325 phase=before-transfer delay=100ms
+INJECT: frame=58823 phase=before-event delay=100ms
+INJECT: frame=58833 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=59322 phase=before-transfer delay=100ms
+INJECT: frame=59820 phase=before-event delay=100ms
+INJECT: frame=59830 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=60319 phase=before-transfer delay=100ms
+INJECT: frame=60817 phase=before-event delay=100ms
+INJECT: frame=60827 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=61316 phase=before-transfer delay=100ms
+INJECT: frame=61814 phase=before-event delay=100ms
+INJECT: frame=61824 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=62313 phase=before-transfer delay=100ms
+INJECT: frame=62811 phase=before-event delay=100ms
+INJECT: frame=62821 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=63310 phase=before-transfer delay=100ms
+INJECT: frame=63808 phase=before-event delay=100ms
+INJECT: frame=63818 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=64307 phase=before-transfer delay=100ms
+INJECT: frame=64805 phase=before-event delay=100ms
+INJECT: frame=64815 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=65304 phase=before-transfer delay=100ms
+INJECT: frame=65802 phase=before-event delay=100ms
+INJECT: frame=65812 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=66301 phase=before-transfer delay=100ms
+INJECT: frame=66799 phase=before-event delay=100ms
+INJECT: frame=66809 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=67298 phase=before-transfer delay=100ms
+INJECT: frame=67796 phase=before-event delay=100ms
+INJECT: frame=67806 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=68295 phase=before-transfer delay=100ms
+INJECT: frame=68793 phase=before-event delay=100ms
+INJECT: frame=68803 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=69292 phase=before-transfer delay=100ms
+INJECT: frame=69790 phase=before-event delay=100ms
+INJECT: frame=69800 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=70289 phase=before-transfer delay=100ms
+INJECT: frame=70787 phase=before-event delay=100ms
+INJECT: frame=70797 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=71286 phase=before-transfer delay=100ms
+INJECT: frame=71784 phase=before-event delay=100ms
+INJECT: frame=71794 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=72283 phase=before-transfer delay=100ms
+INJECT: frame=72781 phase=before-event delay=100ms
+INJECT: frame=72791 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=73280 phase=before-transfer delay=100ms
+INJECT: frame=73778 phase=before-event delay=100ms
+INJECT: frame=73788 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=74277 phase=before-transfer delay=100ms
+INJECT: frame=74775 phase=before-event delay=100ms
+INJECT: frame=74785 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=75274 phase=before-transfer delay=100ms
+INJECT: frame=75772 phase=before-event delay=100ms
+INJECT: frame=75782 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=76271 phase=before-transfer delay=100ms
+INJECT: frame=76769 phase=before-event delay=100ms
+INJECT: frame=76779 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=77268 phase=before-transfer delay=100ms
+INJECT: frame=77766 phase=before-event delay=100ms
+INJECT: frame=77776 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=78265 phase=before-transfer delay=100ms
+INJECT: frame=78763 phase=before-event delay=100ms
+INJECT: frame=78773 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=79262 phase=before-transfer delay=100ms
+INJECT: frame=79760 phase=before-event delay=100ms
+INJECT: frame=79770 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=80259 phase=before-transfer delay=100ms
+INJECT: frame=80757 phase=before-event delay=100ms
+INJECT: frame=80767 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=81256 phase=before-transfer delay=100ms
+INJECT: frame=81754 phase=before-event delay=100ms
+INJECT: frame=81764 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=82253 phase=before-transfer delay=100ms
+INJECT: frame=82751 phase=before-event delay=100ms
+INJECT: frame=82761 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=83250 phase=before-transfer delay=100ms
+INJECT: frame=83748 phase=before-event delay=100ms
+INJECT: frame=83758 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=84247 phase=before-transfer delay=100ms
+INJECT: frame=84745 phase=before-event delay=100ms
+INJECT: frame=84755 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=85244 phase=before-transfer delay=100ms
+INJECT: frame=85742 phase=before-event delay=100ms
+INJECT: frame=85752 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=86241 phase=before-transfer delay=100ms
+INJECT: frame=86739 phase=before-event delay=100ms
+INJECT: frame=86749 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=87238 phase=before-transfer delay=100ms
+INJECT: frame=87736 phase=before-event delay=100ms
+INJECT: frame=87746 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=88235 phase=before-transfer delay=100ms
+INJECT: frame=88733 phase=before-event delay=100ms
+INJECT: frame=88743 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=89232 phase=before-transfer delay=100ms
+INJECT: frame=89730 phase=before-event delay=100ms
+INJECT: frame=89740 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=90229 phase=before-transfer delay=100ms
+INJECT: frame=90727 phase=before-event delay=100ms
+INJECT: frame=90737 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=91226 phase=before-transfer delay=100ms
+INJECT: frame=91724 phase=before-event delay=100ms
+INJECT: frame=91734 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=92223 phase=before-transfer delay=100ms
+INJECT: frame=92721 phase=before-event delay=100ms
+INJECT: frame=92731 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=93220 phase=before-transfer delay=100ms
+INJECT: frame=93718 phase=before-event delay=100ms
+INJECT: frame=93728 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=94217 phase=before-transfer delay=100ms
+INJECT: frame=94715 phase=before-event delay=100ms
+INJECT: frame=94725 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=95214 phase=before-transfer delay=100ms
+INJECT: frame=95712 phase=before-event delay=100ms
+INJECT: frame=95722 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=96211 phase=before-transfer delay=100ms
+INJECT: frame=96709 phase=before-event delay=100ms
+INJECT: frame=96719 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=97208 phase=before-transfer delay=100ms
+INJECT: frame=97706 phase=before-event delay=100ms
+INJECT: frame=97716 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=98205 phase=before-transfer delay=100ms
+INJECT: frame=98703 phase=before-event delay=100ms
+INJECT: frame=98713 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=99202 phase=before-transfer delay=100ms
+INJECT: frame=99700 phase=before-event delay=100ms
+INJECT: frame=99710 fault=magic
+Corrupted frame rejected: PASS
+Elapsed: 95.780792 s
+Payload bitrate: 12.529 Mbps
+Mean transaction time: 956.832 us
+RDY events: 100102
+Payload frames verified: 100000/100000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 201
+Corrupted frames rejected: 101
+RDY HANDSHAKE: PASS
+=== ALL CRC FAULT INJECTION TESTS PASSED ===
