@@ -1,0 +1,30 @@
+diff --git a/drivers/dma/dma_stm32u5.c b/drivers/dma/dma_stm32u5.c
+index 264d675e0f2..45925f00ba6 100644
+--- a/drivers/dma/dma_stm32u5.c
++++ b/drivers/dma/dma_stm32u5.c
+@@ -771,18 +771,19 @@ static int dma_stm32_stop(const struct device *dev, uint32_t id)
+ 		return 0;
+ 	}
+ 
+-	/* Repeated stop : return now if channel is already stopped */
+-	if (!stm32_dma_is_enabled_stream(dma, id)) {
+-		return 0;
+-	}
+-
+ 	LL_DMA_DisableIT_TC(STM32_DMA_GET_CHANNEL(dma, id));
+ 	LL_DMA_DisableIT_USE(STM32_DMA_GET_CHANNEL(dma, id));
+ 	LL_DMA_DisableIT_ULE(STM32_DMA_GET_CHANNEL(dma, id));
+ 	LL_DMA_DisableIT_DTE(STM32_DMA_GET_CHANNEL(dma, id));
+ 
+ 	dma_stm32_clear_stream_irq(dev, id);
+-	dma_stm32_disable_stream(dma, id);
++	int ret = dma_stm32_disable_stream(dma, id);
++
++	if (ret != 0) {
++		return ret;
++	}
++
++	dma_stm32_clear_stream_irq(dev, id);
+ 
+ 	/* Finally, flag stream as free */
+ 	stream->busy = false;

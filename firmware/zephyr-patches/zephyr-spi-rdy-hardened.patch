@@ -1,0 +1,185 @@
+diff --git a/drivers/spi/spi_stm32.c b/drivers/spi/spi_stm32.c
+index 5f134e6c681..d801b3ae37e 100644
+--- a/drivers/spi/spi_stm32.c
++++ b/drivers/spi/spi_stm32.c
+@@ -16,6 +16,7 @@ LOG_MODULE_REGISTER(spi_stm32);
+ #include <zephyr/drivers/dma/dma_stm32.h>
+ #include <zephyr/drivers/pinctrl.h>
+ #include <zephyr/drivers/spi.h>
++#include <zephyr/drivers/gpio.h>
+ #include <zephyr/drivers/spi/rtio.h>
+ #include <zephyr/dt-bindings/memory-attr/memory-attr-arm.h>
+ #include <zephyr/irq.h>
+@@ -33,6 +34,7 @@ LOG_MODULE_REGISTER(spi_stm32);
+ #include <stm32_bitops.h>
+ #include <stm32_cache.h>
+ #include <stm32_ll_spi.h>
++#include <stm32_ll_gpio.h>
+ 
+ #include <errno.h>
+ 
+@@ -2032,6 +2034,93 @@ static void dma_callback(const struct device *dma_dev, void *arg, uint32_t chann
+ }
+ 
+ #if !defined(CONFIG_SPI_RTIO)
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++static const struct gpio_dt_spec unoq_rdy =
++    GPIO_DT_SPEC_GET_BY_IDX(DT_PATH(zephyr_user), control_gpios, 0);
++
++static bool unoq_rdy_enabled(const struct device *dev,
++                            const struct spi_config *config,
++                            bool asynchronous)
++{
++    return dev == DEVICE_DT_GET(DT_NODELABEL(spi3)) &&
++           !asynchronous &&
++           SPI_OP_MODE_GET(config->operation) == SPI_OP_MODE_SLAVE &&
++           !(config->operation & SPI_HALF_DUPLEX) &&
++           LL_GPIO_GetPinMode(GPIOG, LL_GPIO_PIN_13) ==
++               LL_GPIO_MODE_OUTPUT;
++}
++
++static int unoq_wait_dma_progress(const struct device *dev,
++                                 size_t expected)
++{
++    struct spi_stm32_data *data = dev->data;
++    uint32_t previous = expected;
++    bool started = false;
++    int64_t last_progress = k_uptime_get();
++
++    while (true) {
++        int ret = k_sem_take(&data->status_sem, K_MSEC(10));
++
++        if (data->status_flags & SPI_STM32_DMA_ERROR_FLAG) {
++            return -EIO;
++        }
++
++        if ((data->status_flags &
++             (SPI_STM32_DMA_RX_DONE_FLAG |
++              SPI_STM32_DMA_TX_DONE_FLAG)) ==
++            (SPI_STM32_DMA_RX_DONE_FLAG |
++             SPI_STM32_DMA_TX_DONE_FLAG)) {
++            return 0;
++        }
++
++        if (ret == 0) {
++            continue;
++        }
++
++        if (ret != -EAGAIN) {
++            return ret;
++        }
++
++        struct dma_status status = {0};
++
++        ret = dma_get_status(data->dma_rx.dma_dev,
++                             data->dma_rx.channel, &status);
++        if (ret != 0) {
++            return ret;
++        }
++
++        uint32_t pending = status.pending_length;
++        int64_t now = k_uptime_get();
++
++        if (pending > expected) {
++            return -EIO;
++        }
++
++        if (pending != previous) {
++            started = true;
++            previous = pending;
++            last_progress = now;
++        } else if (started && now - last_progress >= 20) {
++            if (data->status_flags & SPI_STM32_DMA_ERROR_FLAG) {
++                return -EIO;
++            }
++
++            if ((data->status_flags &
++             (SPI_STM32_DMA_RX_DONE_FLAG |
++              SPI_STM32_DMA_TX_DONE_FLAG)) ==
++            (SPI_STM32_DMA_RX_DONE_FLAG |
++             SPI_STM32_DMA_TX_DONE_FLAG)) {
++                return 0;
++            }
++
++            LOG_WRN("UNOQ SPI DMA stalled: %u bytes pending",
++                    pending);
++            return -ETIMEDOUT;
++        }
++    }
++}
++#endif
++
+ static int transceive_dma(const struct device *dev,
+ 			  const struct spi_config *config,
+ 			  const struct spi_buf_set *tx_bufs,
+@@ -2163,7 +2252,69 @@ static int transceive_dma(const struct device *dev,
+ 		}
+ #endif /* CONFIG_SPI_ASYNC */
+ 
+-		ret = wait_dma_rx_tx_done(dev);
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++		bool rdy = unoq_rdy_enabled(dev, config, asynchronous);
++
++		if (rdy) {
++			ret = gpio_pin_set_dt(&unoq_rdy, 1);
++			if (ret != 0) {
++				break;
++			}
++		}
++#endif
++
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++		if (rdy) {
++			ret = unoq_wait_dma_progress(dev, dma_len * dfs);
++		} else
++#endif
++		{
++			ret = wait_dma_rx_tx_done(dev);
++		}
++
++#if defined(CONFIG_BOARD_ARDUINO_UNO_Q)
++		if (rdy) {
++			int rdy_ret = gpio_pin_set_dt(&unoq_rdy, 0);
++
++			if (ret == 0) {
++				ret = rdy_ret;
++			}
++
++			if (ret == 0 &&
++			    !WAIT_FOR(!ll_spi_dma_busy(spi) ||
++				      !LL_SPI_IsEnabled(spi),
++				      20000, k_yield())) {
++				LOG_ERR("UNOQ SPI completion timeout");
++				ret = -ETIMEDOUT;
++			}
++
++			if (ret != 0) {
++				LL_SPI_Disable(spi);
++				LL_SPI_DisableDMAReq_TX(spi);
++				LL_SPI_DisableDMAReq_RX(spi);
++
++				err = dma_stop(data->dma_rx.dma_dev,
++				               data->dma_rx.channel);
++				if (err != 0) {
++					LOG_ERR("UNOQ RX DMA abort failed: %d", err);
++					k_panic();
++				}
++
++				err = dma_stop(data->dma_tx.dma_dev,
++				               data->dma_tx.channel);
++				if (err != 0) {
++					LOG_ERR("UNOQ TX DMA abort failed: %d", err);
++					k_panic();
++				}
++
++				if (!WAIT_FOR(!LL_SPI_IsEnabled(spi),
++					      20000, k_yield())) {
++					LOG_ERR("UNOQ SPI disable timeout");
++					k_panic();
++				}
++			}
++		}
++#endif
+ 		if (ret != 0) {
+ 			break;
+ 		}

@@ -1,0 +1,4 @@
+core-dma-rdy-hardened.tar.gz: OK
+Sketch uses 69880 bytes (8%) of program storage space. Maximum is 786432 bytes.
+Global variables use 30964 bytes (11%) of dynamic memory, leaving 231180 bytes for local variables. Maximum is 262144 bytes.
+HARDENED SKETCH: READY
