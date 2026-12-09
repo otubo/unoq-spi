@@ -329,6 +329,14 @@ ip -n "$B" -4 addr show ppp0 | grep 'inet 10.203.0.2'
 ip -n "$A" route add default dev ppp0
 ip -n "$B" route add 10.77.0.0/24 dev ppp0
 
+# Apply shaping only to the two simulated PPP endpoints.
+if [[ -n ${UNOQ_PPP_RATE_KBIT:-} ]]; then
+    [[ $UNOQ_PPP_RATE_KBIT =~ ^[1-9][0-9]{0,5}$ ]] || fail "Invalid PPP shaping rate"
+    for NS in "$A" "$B"; do
+        ip netns exec "$NS" tc qdisc replace dev ppp0 root cake bandwidth "${UNOQ_PPP_RATE_KBIT}kbit"
+    done
+fi
+
 echo "=== PPP CONNECTIVITY ==="
 
 ip netns exec "$A" ping -c 2 -W 5 10.203.0.2

@@ -411,3 +411,34 @@ done
 printf 'obj-m := sch_fq_codel.o sch_cake.o sch_tbf.o sch_netem.o\n' > "$out/Makefile"
 make -C "/lib/modules/$(uname -r)/build" M="$out" modules
 ```
+
+## Hardware acceptance of the staged transport and simulated gateway
+
+Installed the staged daemon and notify unit after saving the prior pair.
+Start, restart, stop and start passed on the board. The PTY disappeared
+on stop. The daemon reported clean session drain and RDY stop. A client
+verified 256 bytes, submitted a final byte and killed the main daemon.
+Systemd restarted it automatically, the replacement PTY had no stale
+input and a new client completed an echo. The final unacknowledged
+byte has no delivery guarantee across this process crash.
+
+Strict loopback verified 84,133 bytes with the SPI controller PM set to
+auto (70,562 bit/s) and again with it pinned on (70,273 bit/s). Both
+drained cleanly and the original policy was restored. A test-only build
+reported ETIMEDOUT immediately after a successful hardware transfer
+carrying UART data. The strict test still verified all 84,133 bytes and
+both drains passed. This exercises an ambiguous completion, without
+establishing the cause of previous controller timeouts.
+
+All four traffic-control modules loaded and unloaded on the board.
+The virtual gateway negotiated PPP over the hardware relay, passed an
+Internet ping, completed logical USB reenumeration, and restored the
+host network and original services. In the first run the UART TX, RX,
+PTY and hardware relay totals all matched at 1,074,001 bytes.
+
+With the original FIFO the mean idle and download-loaded RTTs were
+14.8 and 606.0 ms at 24,613 download bytes/s. A separate clean gateway
+run with CAKE at 160 kbit/s on both PPP interfaces measured 15.0 and
+239.7 ms at 9,411 bytes/s. Shaping traded throughput for lower loaded
+latency in this sample. An intermediate fq_codel run started with
+residual load (601 ms baseline RTT) and was excluded from comparison.
