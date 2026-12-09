@@ -295,3 +295,26 @@ not a confirmed root-cause fix.
 - Improve transport throughput and loaded latency.
 - Build missing Linux traffic-control kernel modules.
 - Integrate and validate a physical LTE modem and eSIM.
+
+## v0.23 systemd readiness
+
+The installed service was already active as Type=exec at baseline
+01a0d79. The tracked unit uses Type=notify, restricts notifications to
+the main process, and bounds startup to 30 seconds. The daemon sends
+READY=1 after transport initialization and PTY publication, then sends
+STOPPING=1 when graceful drain starts. Standalone invocation continues
+to work without NOTIFY_SOCKET.
+
+- Default RDY and legacy builds with warnings treated as errors: PASS.
+- systemd-analyze verify of the unit against the newly built binary:
+  exit status 0. The host emitted a permissions diagnostic for an
+  unrelated installed unit.
+- Notification tests on filesystem and abstract Unix sockets: PASS.
+  Invalid or unavailable sockets failed, standalone mode succeeded,
+  and a daemon failing to open SPI sent no readiness notification.
+- Transient user systemd test with a harness calling the daemon's
+  notification code: readiness, restart after SIGKILL and stop via
+  SIGTERM all passed.
+- System-wide installation and hardware-backed lifecycle tests remain
+  pending. The SSH session cannot run the required privileged commands
+  non-interactively. The running service was left in place.

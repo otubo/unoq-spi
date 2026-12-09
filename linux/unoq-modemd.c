@@ -12,6 +12,9 @@
 #include <errno.h>
 #include <sys/file.h>
 #include <sys/random.h>
+#include <sys/socket.h>
+#include <sys/un.h>
+#include <stddef.h>
 #include <sys/stat.h>
 #include <time.h>
 
@@ -70,6 +73,45 @@ static int deliver(int master, const uint8_t *buf,
     }
 
     return 0;
+}
+
+static int notify_systemd(const char *message)
+{
+    const char *path = getenv("NOTIFY_SOCKET");
+
+    if (!path)
+        return 0;
+
+    struct sockaddr_un address = { .sun_family = AF_UNIX };
+    size_t length = strlen(path);
+
+    if (length < 2 || length >= sizeof(address.sun_path) ||
+        (path[0] != '/' && path[0] != '@')) {
+        errno = EINVAL;
+        return -1;
+    }
+
+    memcpy(address.sun_path, path, length);
+    if (path[0] == '@')
+        address.sun_path[0] = 0;
+    else
+        length++;
+
+    int socket_fd = socket(AF_UNIX, SOCK_DGRAM | SOCK_CLOEXEC, 0);
+    if (socket_fd < 0)
+        return -1;
+
+    ssize_t sent;
+    do {
+        sent = sendto(socket_fd, message, strlen(message), MSG_NOSIGNAL,
+                      (struct sockaddr *)&address,
+                      offsetof(struct sockaddr_un, sun_path) + length);
+    } while (sent < 0 && errno == EINTR);
+
+    int saved_errno = errno;
+    close(socket_fd);
+    errno = saved_errno;
+    return sent < 0 ? -1 : 0;
 }
 
 static int recover_device_link(void)
@@ -291,7 +333,13 @@ int main(int argc, char **argv)
 
     printf("Device: %s -> %s\n", DEVICE, name);
     printf("Initial sequence: %u\n", seq);
-    puts("UNOQ MODEM DAEMON: READY");
+    if (running && notify_systemd("READY=1") < 0) {
+        perror("systemd readiness notification");
+        goto done;
+    }
+
+    if (running)
+        puts("UNOQ MODEM DAEMON: READY");
 
     unsigned int idle_ms = 0;
     unsigned int quiet = 0;
@@ -300,6 +348,9 @@ int main(int argc, char **argv)
     while (1) {
         if (!running) {
             if (!drain_deadline) {
+                if (notify_systemd("STOPPING=1") < 0)
+                    perror("systemd shutdown notification");
+
                 puts("UART DRAIN: START");
                 drain_deadline = now_ms() + 3000;
             }

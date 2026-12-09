@@ -1,0 +1,24 @@
+[Unit]
+Description=UNO Q SPI/UART Modem Transport Daemon
+After=systemd-modules-load.service
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=notify
+NotifyAccess=main
+TimeoutStartSec=30s
+ExecStart=/usr/local/sbin/unoq-modemd
+
+Restart=on-failure
+RestartSec=3s
+
+KillSignal=SIGTERM
+TimeoutStopSec=15s
+
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=unoq-modemd
+
+[Install]
+WantedBy=multi-user.target
