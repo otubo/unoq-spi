@@ -442,3 +442,19 @@ run with CAKE at 160 kbit/s on both PPP interfaces measured 15.0 and
 239.7 ms at 9,411 bytes/s. Shaping traded throughput for lower loaded
 latency in this sample. An intermediate fq_codel run started with
 residual load (601 ms baseline RTT) and was excluded from comparison.
+
+## Configurable APN and end-to-end network acceptance
+
+The bridge fixture now accepts UNOQ_APN to exercise the configurable
+AT/PPP helper against the virtual modem. A third hardware-backed run
+used a non-default test APN and negotiated PPP. After USB logical
+reenumeration, a fresh virtual Ethernet client joined the lab bridge,
+obtained its configuration by DHCP, fetched a known HTTP payload across
+the SPI/UART PPP link, and resolved a public hostname using the leased
+DNS server. The ISP side of the simulation reached the Internet over
+the existing Wi-Fi uplink. The relay and session drains, RDY shutdown
+and host network restoration passed. Management SSH remained reachable.
+
+The device under test was the SPI/UART transport. SIM registration,
+operator authentication and performance on a cellular radio remain
+physical-hardware acceptance items.

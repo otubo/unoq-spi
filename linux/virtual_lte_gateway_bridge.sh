@@ -15,6 +15,12 @@ fail() {
     exit 1
 }
 
+CONNECT="/usr/sbin/chat -v -s -f $REPO/linux/unoq-modem.chat"
+if [[ -n ${UNOQ_APN:-} ]]; then
+    [[ $UNOQ_APN =~ ^[a-zA-Z0-9.-]{1,100}$ ]] || fail "Invalid APN"
+    printf -v CONNECT '%q %q' "$REPO/scripts/unoq-modem-chat" "$UNOQ_APN"
+fi
+
 exec 9>/run/lock/unoq-gateway.lock
 flock -n 9 || fail "Gateway already running"
 
@@ -302,7 +308,7 @@ ip netns exec "$A" pppd "$PORT_A" \
     ip-pre-up-script /bin/true \
     ip-up-script /bin/true \
     ip-down-script /bin/true \
-    connect "/usr/sbin/chat -v -s -f $REPO/linux/unoq-modem.chat" \
+    connect "$CONNECT" \
     > "$D/client.log" 2>&1 9>&- &
 PA=$!
 

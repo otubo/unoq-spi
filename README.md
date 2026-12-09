@@ -206,3 +206,7 @@ For the simulated bridge gateway, UNOQ_PPP_RATE_KBIT optionally sets
 the CAKE shaping rate on both PPP endpoints. Load sch_cake first.
 Leaving the variable unset preserves the default queues. The hardware
 acceptance measurements are recorded in the engineering journal.
+
+Set UNOQ_APN when invoking the simulated bridge gateway to exercise the
+configurable AT/PPP helper and the virtual modem with the same test APN.
+The default lab chat profile remains available when this is unset.

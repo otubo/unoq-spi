@@ -11,6 +11,8 @@ port = sys.argv[1]
 fd = os.open(port, os.O_RDWR | os.O_NOCTTY)
 tty.setraw(fd)
 
+apn = os.environ.get("UNOQ_APN") or "internet"
+
 responses = {
     "AT": "OK",
     "ATE0": "OK",
@@ -18,7 +20,7 @@ responses = {
     "AT+CSQ": "+CSQ: 25,99\r\n\r\nOK",
     "AT+CEREG?": "+CEREG: 0,1\r\n\r\nOK",
     "AT+CGATT?": "+CGATT: 1\r\n\r\nOK",
-    'AT+CGDCONT=1,"IP","internet"': "OK",
+    f'AT+CGDCONT=1,"IP","{apn}"': "OK",
 }
 
 print("VIRTUAL LTE MODEM: COMMAND MODE", flush=True)
