@@ -388,3 +388,26 @@ fq_codel. Its kernel config also excludes CAKE, TBF and netem. No
 production queue parameters were changed. Tuning and the before/after
 bufferbloat comparison still require the hardware path and a supported
 queue discipline.
+
+### Queue module build
+
+The local Linux source revision `122c2c22d838` matched the running
+kernel and its installed headers. Building `sch_fq_codel`, `sch_cake`,
+`sch_tbf` and `sch_netem` as external modules passed compilation and
+MODPOST. All four artifacts passed the kernel release check in their
+vermagic. The modules were kept in the ignored build directory and
+were not loaded. This checks build compatibility only.
+
+To reproduce, use the source checkout matching the target kernel and
+its matching development headers:
+
+```sh
+src=/path/to/matching-linux-source
+out="$PWD/build/queue-modules"
+mkdir -p "$out"
+for name in fq_codel cake tbf netem; do
+    git -C "$src" show "HEAD:net/sched/sch_$name.c" > "$out/sch_$name.c"
+done
+printf 'obj-m := sch_fq_codel.o sch_cake.o sch_tbf.o sch_netem.o\n' > "$out/Makefile"
+make -C "/lib/modules/$(uname -r)/build" M="$out" modules
+```
