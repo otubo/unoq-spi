@@ -375,3 +375,16 @@ changing the host network, USB interface or services.
 The fixture uses veth for the uplink. The hardware PPP relay, USB
 reenumeration and full virtual LTE data path still need a lab run.
 The unprivileged session cannot open the host PPP device.
+
+## v0.25 loaded latency measurement
+
+Added a repeatable comparison of idle and download-loaded RTT with
+download throughput. The test checks that the transfer spans the loaded
+sample. A throttled HTTP over loopback run in a private namespace passed.
+Its RTT is a harness check rather than a measurement of the LTE path.
+
+A live veth probe confirmed that the board kernel does not recognize
+fq_codel. Its kernel config also excludes CAKE, TBF and netem. No
+production queue parameters were changed. Tuning and the before/after
+bufferbloat comparison still require the hardware path and a supported
+queue discipline.
