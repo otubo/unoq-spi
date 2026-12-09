@@ -162,3 +162,32 @@ Eduardo Otubo
 ## License
 
 See SPDX identifiers in the source files.
+
+## Build and stage the modem daemon
+
+On the target Linux system, install GNU make, a C compiler, the Linux
+userspace headers and the libc development headers (including libutil
+on systems that package it separately). Then run from the checkout:
+
+```sh
+make modemd
+make install-modemd DESTDIR="$PWD/build/stage"
+```
+
+The staged tree contains the daemon and the systemd unit. An administrator
+can deploy these two files during a maintenance window:
+
+```sh
+sudo systemctl stop unoq-modemd.service
+sudo install -o root -g root -m 0755 build/stage/usr/local/sbin/unoq-modemd /usr/local/sbin/unoq-modemd
+sudo install -o root -g root -m 0644 build/stage/etc/systemd/system/unoq-modemd.service /etc/systemd/system/unoq-modemd.service
+sudo systemctl daemon-reload
+sudo systemctl start unoq-modemd.service
+systemctl show unoq-modemd.service -p Type -p ActiveState -p Result
+test -c /dev/unoq-modem
+```
+
+When replacing an existing deployment, save both installed files before
+stopping the service so they can be restored together. Stop any PPP client
+or test gateway that is using the transport before replacing the daemon.
+The virtual LTE gateway is a lab fixture and runs separately.

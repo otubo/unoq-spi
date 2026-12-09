@@ -318,3 +318,15 @@ to work without NOTIFY_SOCKET.
 - System-wide installation and hardware-backed lifecycle tests remain
   pending. The SSH session cannot run the required privileged commands
   non-interactively. The running service was left in place.
+
+## v0.30 reproducible modem daemon staging
+
+Added a build target with explicit transport header dependencies and an
+install target that stages the production daemon and unit under DESTDIR.
+Installation copies files only. Activation remains a separate systemd
+operation and requires administrative approval. Simulation scripts and
+fixtures are excluded from the staged installation.
+
+Two clean default builds on the board compared byte for byte. Staging
+installed only the expected files with modes 0755 and 0644, and both
+files matched the build outputs. Production deployment remains pending.
