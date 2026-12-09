@@ -1,0 +1,28 @@
+=== BEFORE SIGKILL ===
+SPI OWNERSHIP: ACQUIRED
+RDY START: PASS
+Session flags: 0x00000001
+SESSION SYNC: PASS next=6968
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 6968
+UNOQ MODEM DAEMON: READY
+SIGKILL: CONFIRMED
+STALE LINK: CONFIRMED
+SPI OWNERSHIP: ACQUIRED
+STALE DEVICE LINK: REMOVED
+Abandoned RDY session detected
+RDY RECOVERY: PASS
+RDY START: PASS
+Session flags: 0x00000001
+SESSION SYNC: PASS next=7267
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 7267
+UNOQ MODEM DAEMON: READY
+RDY STOP: PASS
+RDY events: 601
+UART TX bytes: 0
+UART RX bytes: 0
+SPI transactions: 598
+Pipeline/retries: 299
+Next sequence: 7566
+CRASH RECOVERY: PASS

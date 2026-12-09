@@ -1,0 +1,11 @@
+RDY START: PASS
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 528073
+UNOQ MODEM DAEMON: READY
+RDY STOP: PASS
+RDY events: 5823
+UART TX bytes: 0
+UART RX bytes: 0
+SPI transactions: 5822
+Pipeline/retries: 2911
+Next sequence: 530984

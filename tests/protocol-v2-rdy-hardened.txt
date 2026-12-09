@@ -1,0 +1,280 @@
+gpiochip1 70	unnamed         	input
+Open On-Chip Debugger 0.12.0+dev-ge6a2c12f4 (2025-05-22-15:51)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+debug_level: 2
+clock_config
+/home/arduino/unoq-builds/rdy-hardened-experiment/core/firmwares/zephyr-arduino_uno_q_stm32u585xx.elf
+/home/arduino/unoq-builds/rdy-hardened-experiment/build/spi_v2_rdy.ino.elf-zsk.bin
+Info : Linux GPIOD JTAG/SWD bitbang driver (libgpiod v2)
+Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+Info : SWD DPIDR 0x0be12477
+Info : [stm32u5.ap0] Examination succeed
+Info : [stm32u5.cpu] Cortex-M33 r0p4 processor detected
+Info : [stm32u5.cpu] target has 8 breakpoints, 4 watchpoints
+Info : [stm32u5.cpu] Examination succeed
+Info : [stm32u5.ap0] gdb port disabled
+Info : [stm32u5.cpu] starting gdb server on 3333
+Info : Listening on port 3333 for gdb connections
+CPU in Non-Secure state
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread
+xPSR: 0xf9000000 pc: 0x08007d94 msp: 0x2000aab0
+Info : device idcode = 0x30076482 (STM32U57/U58xx - Rev U : 0x3007)
+Info : TZEN = 0 : TrustZone disabled by option bytes
+Info : RDP level 0 (0xAA)
+Info : flash size = 2048 KiB
+Info : flash mode : dual-bank
+Warn : Adding extra erase range, 0x08042150 .. 0x08043fff
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread
+xPSR: 0xf9000000 pc: 0x08007d94 msp: 0x2000aab0
+shutdown command invoked
+=== HARDENED TRANSPORT SMOKE ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+ENABLE_RDY echo: PASS
+Elapsed: 7.590427 s
+Payload bitrate: 15.809 Mbps
+Mean transaction time: 758.967 us
+RDY events: 10001
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+Corrupted frames rejected: 0
+RDY HANDSHAKE: PASS
+=== HARDENED ABORT STORM ===
+=== ENABLE_RDY ===
+=== SHORT TRANSFER INJECTION ===
+Expected frame size: 1536
+Injected transfer size: 768
+SPI ioctl returned: 768
+New RDY event within 500ms: yes
+RDY level: HIGH
+OBSERVED: different recovery behavior
+ABORT STORM: 1/140 len=1535 PASS
+ABORT STORM: 2/140 len=1 PASS
+ABORT STORM: 3/140 len=1534 PASS
+ABORT STORM: 4/140 len=2 PASS
+ABORT STORM: 5/140 len=1024 PASS
+ABORT STORM: 6/140 len=4 PASS
+ABORT STORM: 7/140 len=768 PASS
+ABORT STORM: 8/140 len=8 PASS
+ABORT STORM: 9/140 len=512 PASS
+ABORT STORM: 10/140 len=16 PASS
+ABORT STORM: 11/140 len=256 PASS
+ABORT STORM: 12/140 len=32 PASS
+ABORT STORM: 13/140 len=128 PASS
+ABORT STORM: 14/140 len=64 PASS
+ABORT STORM: 15/140 len=1535 PASS
+ABORT STORM: 16/140 len=1 PASS
+ABORT STORM: 17/140 len=1534 PASS
+ABORT STORM: 18/140 len=2 PASS
+ABORT STORM: 19/140 len=1024 PASS
+ABORT STORM: 20/140 len=4 PASS
+ABORT STORM: 21/140 len=768 PASS
+ABORT STORM: 22/140 len=8 PASS
+ABORT STORM: 23/140 len=512 PASS
+ABORT STORM: 24/140 len=16 PASS
+ABORT STORM: 25/140 len=256 PASS
+ABORT STORM: 26/140 len=32 PASS
+ABORT STORM: 27/140 len=128 PASS
+ABORT STORM: 28/140 len=64 PASS
+ABORT STORM: 29/140 len=1535 PASS
+ABORT STORM: 30/140 len=1 PASS
+ABORT STORM: 31/140 len=1534 PASS
+ABORT STORM: 32/140 len=2 PASS
+ABORT STORM: 33/140 len=1024 PASS
+ABORT STORM: 34/140 len=4 PASS
+ABORT STORM: 35/140 len=768 PASS
+ABORT STORM: 36/140 len=8 PASS
+ABORT STORM: 37/140 len=512 PASS
+ABORT STORM: 38/140 len=16 PASS
+ABORT STORM: 39/140 len=256 PASS
+ABORT STORM: 40/140 len=32 PASS
+ABORT STORM: 41/140 len=128 PASS
+ABORT STORM: 42/140 len=64 PASS
+ABORT STORM: 43/140 len=1535 PASS
+ABORT STORM: 44/140 len=1 PASS
+ABORT STORM: 45/140 len=1534 PASS
+ABORT STORM: 46/140 len=2 PASS
+ABORT STORM: 47/140 len=1024 PASS
+ABORT STORM: 48/140 len=4 PASS
+ABORT STORM: 49/140 len=768 PASS
+ABORT STORM: 50/140 len=8 PASS
+ABORT STORM: 51/140 len=512 PASS
+ABORT STORM: 52/140 len=16 PASS
+ABORT STORM: 53/140 len=256 PASS
+ABORT STORM: 54/140 len=32 PASS
+ABORT STORM: 55/140 len=128 PASS
+ABORT STORM: 56/140 len=64 PASS
+ABORT STORM: 57/140 len=1535 PASS
+ABORT STORM: 58/140 len=1 PASS
+ABORT STORM: 59/140 len=1534 PASS
+ABORT STORM: 60/140 len=2 PASS
+ABORT STORM: 61/140 len=1024 PASS
+ABORT STORM: 62/140 len=4 PASS
+ABORT STORM: 63/140 len=768 PASS
+ABORT STORM: 64/140 len=8 PASS
+ABORT STORM: 65/140 len=512 PASS
+ABORT STORM: 66/140 len=16 PASS
+ABORT STORM: 67/140 len=256 PASS
+ABORT STORM: 68/140 len=32 PASS
+ABORT STORM: 69/140 len=128 PASS
+ABORT STORM: 70/140 len=64 PASS
+ABORT STORM: 71/140 len=1535 PASS
+ABORT STORM: 72/140 len=1 PASS
+ABORT STORM: 73/140 len=1534 PASS
+ABORT STORM: 74/140 len=2 PASS
+ABORT STORM: 75/140 len=1024 PASS
+ABORT STORM: 76/140 len=4 PASS
+ABORT STORM: 77/140 len=768 PASS
+ABORT STORM: 78/140 len=8 PASS
+ABORT STORM: 79/140 len=512 PASS
+ABORT STORM: 80/140 len=16 PASS
+ABORT STORM: 81/140 len=256 PASS
+ABORT STORM: 82/140 len=32 PASS
+ABORT STORM: 83/140 len=128 PASS
+ABORT STORM: 84/140 len=64 PASS
+ABORT STORM: 85/140 len=1535 PASS
+ABORT STORM: 86/140 len=1 PASS
+ABORT STORM: 87/140 len=1534 PASS
+ABORT STORM: 88/140 len=2 PASS
+ABORT STORM: 89/140 len=1024 PASS
+ABORT STORM: 90/140 len=4 PASS
+ABORT STORM: 91/140 len=768 PASS
+ABORT STORM: 92/140 len=8 PASS
+ABORT STORM: 93/140 len=512 PASS
+ABORT STORM: 94/140 len=16 PASS
+ABORT STORM: 95/140 len=256 PASS
+ABORT STORM: 96/140 len=32 PASS
+ABORT STORM: 97/140 len=128 PASS
+ABORT STORM: 98/140 len=64 PASS
+ABORT STORM: 99/140 len=1535 PASS
+ABORT STORM: 100/140 len=1 PASS
+ABORT STORM: 101/140 len=1534 PASS
+ABORT STORM: 102/140 len=2 PASS
+ABORT STORM: 103/140 len=1024 PASS
+ABORT STORM: 104/140 len=4 PASS
+ABORT STORM: 105/140 len=768 PASS
+ABORT STORM: 106/140 len=8 PASS
+ABORT STORM: 107/140 len=512 PASS
+ABORT STORM: 108/140 len=16 PASS
+ABORT STORM: 109/140 len=256 PASS
+ABORT STORM: 110/140 len=32 PASS
+ABORT STORM: 111/140 len=128 PASS
+ABORT STORM: 112/140 len=64 PASS
+ABORT STORM: 113/140 len=1535 PASS
+ABORT STORM: 114/140 len=1 PASS
+ABORT STORM: 115/140 len=1534 PASS
+ABORT STORM: 116/140 len=2 PASS
+ABORT STORM: 117/140 len=1024 PASS
+ABORT STORM: 118/140 len=4 PASS
+ABORT STORM: 119/140 len=768 PASS
+ABORT STORM: 120/140 len=8 PASS
+ABORT STORM: 121/140 len=512 PASS
+ABORT STORM: 122/140 len=16 PASS
+ABORT STORM: 123/140 len=256 PASS
+ABORT STORM: 124/140 len=32 PASS
+ABORT STORM: 125/140 len=128 PASS
+ABORT STORM: 126/140 len=64 PASS
+ABORT STORM: 127/140 len=1535 PASS
+ABORT STORM: 128/140 len=1 PASS
+ABORT STORM: 129/140 len=1534 PASS
+ABORT STORM: 130/140 len=2 PASS
+ABORT STORM: 131/140 len=1024 PASS
+ABORT STORM: 132/140 len=4 PASS
+ABORT STORM: 133/140 len=768 PASS
+ABORT STORM: 134/140 len=8 PASS
+ABORT STORM: 135/140 len=512 PASS
+ABORT STORM: 136/140 len=16 PASS
+ABORT STORM: 137/140 len=256 PASS
+ABORT STORM: 138/140 len=32 PASS
+ABORT STORM: 139/140 len=128 PASS
+ABORT STORM: 140/140 len=64 PASS
+CONSECUTIVE DMA ABORTS: PASS
+DMA abort response: PASS
+Post-abort session teardown: PASS
+SHORT TRANSFER RECOVERY: PASS
+SHORT TRANSFER OBSERVATION COMPLETE
+=== HARDENED CRC AND SCHEDULING ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 10000
+INJECT: frame=0 phase=before-event delay=100ms
+ENABLE_RDY echo: PASS
+INJECT: frame=10 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=499 phase=before-transfer delay=100ms
+INJECT: frame=997 phase=before-event delay=100ms
+INJECT: frame=1007 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=1496 phase=before-transfer delay=100ms
+INJECT: frame=1994 phase=before-event delay=100ms
+INJECT: frame=2004 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=2493 phase=before-transfer delay=100ms
+INJECT: frame=2991 phase=before-event delay=100ms
+INJECT: frame=3001 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=3490 phase=before-transfer delay=100ms
+INJECT: frame=3988 phase=before-event delay=100ms
+INJECT: frame=3998 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=4487 phase=before-transfer delay=100ms
+INJECT: frame=4985 phase=before-event delay=100ms
+INJECT: frame=4995 fault=magic
+Corrupted frame rejected: PASS
+INJECT: frame=5484 phase=before-transfer delay=100ms
+INJECT: frame=5982 phase=before-event delay=100ms
+INJECT: frame=5992 fault=payload
+Corrupted frame rejected: PASS
+INJECT: frame=6481 phase=before-transfer delay=100ms
+INJECT: frame=6979 phase=before-event delay=100ms
+INJECT: frame=6989 fault=padding
+Corrupted frame rejected: PASS
+INJECT: frame=7478 phase=before-transfer delay=100ms
+INJECT: frame=7976 phase=before-event delay=100ms
+INJECT: frame=7986 fault=crc32
+Corrupted frame rejected: PASS
+INJECT: frame=8475 phase=before-transfer delay=100ms
+INJECT: frame=8973 phase=before-event delay=100ms
+INJECT: frame=8983 fault=invalid-disable
+Corrupted frame rejected: PASS
+INJECT: frame=9472 phase=before-transfer delay=100ms
+INJECT: frame=9970 phase=before-event delay=100ms
+INJECT: frame=9980 fault=magic
+Corrupted frame rejected: PASS
+Elapsed: 9.720309 s
+Payload bitrate: 12.345 Mbps
+Mean transaction time: 970.866 us
+RDY events: 10012
+Payload frames verified: 10000/10000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 21
+Corrupted frames rejected: 11
+RDY HANDSHAKE: PASS
+=== HARDENED TRANSPORT REGRESSION ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 100000
+ENABLE_RDY echo: PASS
+Elapsed: 76.175699 s
+Payload bitrate: 15.753 Mbps
+Mean transaction time: 761.749 us
+RDY events: 100001
+Payload frames verified: 100000/100000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+Corrupted frames rejected: 0
+RDY HANDSHAKE: PASS
+=== ALL HARDENING REGRESSIONS PASSED ===

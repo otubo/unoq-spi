@@ -162,3 +162,86 @@ Eduardo Otubo
 ## License
 
 See SPDX identifiers in the source files.
+
+## Build and stage the modem daemon
+
+On the target Linux system, install GNU make, a C compiler, the Linux
+userspace headers and the libc development headers (including libutil
+on systems that package it separately). Then run from the checkout:
+
+```sh
+make modemd
+make install-modemd DESTDIR="$PWD/build/stage"
+```
+
+The staged tree contains the daemon and the systemd unit. An administrator
+can deploy these two files during a maintenance window:
+
+```sh
+sudo systemctl stop unoq-modemd.service
+sudo install -o root -g root -m 0755 build/stage/usr/local/sbin/unoq-modemd /usr/local/sbin/unoq-modemd
+sudo install -o root -g root -m 0644 build/stage/etc/systemd/system/unoq-modemd.service /etc/systemd/system/unoq-modemd.service
+sudo systemctl daemon-reload
+sudo systemctl start unoq-modemd.service
+systemctl show unoq-modemd.service -p Type -p ActiveState -p Result
+test -c /dev/unoq-modem
+```
+
+When replacing an existing deployment, save both installed files before
+stopping the service so they can be restored together. Stop any PPP client
+or test gateway that is using the transport before replacing the daemon.
+The virtual LTE gateway is a lab fixture and runs separately.
+
+Run `scripts/unoq-modem-status` from the checkout for the service state,
+restart count, readiness protocol and PTY presence. A zero exit status
+means the service is active and the endpoint exists. It does not assert
+that a SIM is registered or that the data path is working.
+
+For an AT modem that supports PPP, point pppd's connect command at
+`scripts/unoq-modem-chat APN` using an absolute script path and your
+carrier APN. The helper requires a ready SIM before dialing. A locked
+SIM must be unlocked through the modem's supported procedure first.
+
+For the simulated bridge gateway, UNOQ_PPP_RATE_KBIT optionally sets
+the CAKE shaping rate on both PPP endpoints. Load sch_cake first.
+Leaving the variable unset preserves the default queues. The hardware
+acceptance measurements are recorded in the engineering journal.
+
+Set UNOQ_APN when invoking the simulated bridge gateway to exercise the
+configurable AT/PPP helper and the virtual modem with the same test APN.
+The default lab chat profile remains available when this is unset.
+
+## USB upstream selector
+
+The mobile web panel uses the board's existing usb-ethernet, usb-dhcp
+and unoq-router units. Wi-Fi must already be associated and provide
+the preferred IPv4 default route. The Wi-Fi button restores forwarding,
+the configured router rules and DHCP as needed. LTE is reserved.
+The socket listens on TCP port 80 on usb0 only. A directly connected
+USB client can apply the Wi-Fi setting.
+
+To deploy the panel on a configured board from this checkout:
+
+    sudo install -d /usr/local/lib/unoq-upstream
+    sudo install -m 0644 web/index.html web/wifi.html web/upstream.py web/wifi.py /usr/local/lib/unoq-upstream/
+    sudo install -m 0644 systemd/unoq-upstream.{service,socket} /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now unoq-upstream.socket
+
+Open the USB gateway's numeric IPv4 address over HTTP in Safari. To
+stop serving the panel, disable and stop the socket and stop the service.
+
+### Board Wi-Fi settings
+
+Open **Configurar redes Wi-Fi** in the USB panel. Search for nearby
+networks, join an open or WPA/WPA2/WPA3 Personal network, enter a hidden
+SSID, reconnect or forget a saved station profile, toggle the radio or
+set autoconnect. Existing enterprise station profiles can be activated.
+IPv4 and DNS changes on a saved profile take effect on reconnection.
+The upstream selector and LTE placeholder are independent of this page.
+
+The board requires NetworkManager, nmcli and the Python GObject bindings
+for NM 1.0 (Debian packages python3-gi and gir1.2-nm-1.0). NetworkManager
+owns saved profiles. New credentials travel in the USB HTTP request and
+then over the local system bus. The API never returns a saved password.
+Use the USB panel when changing the network carrying management SSH.

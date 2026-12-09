@@ -1,0 +1,77 @@
+gpiochip1 70	unnamed         	input
+Open On-Chip Debugger 0.12.0+dev-ge6a2c12f4 (2025-05-22-15:51)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+debug_level: 2
+clock_config
+Info : Linux GPIOD JTAG/SWD bitbang driver (libgpiod v2)
+Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+Info : SWD DPIDR 0x0be12477
+Info : [stm32u5.ap0] Examination succeed
+Info : [stm32u5.cpu] Cortex-M33 r0p4 processor detected
+Info : [stm32u5.cpu] target has 8 breakpoints, 4 watchpoints
+Info : [stm32u5.cpu] Examination succeed
+Info : [stm32u5.ap0] gdb port disabled
+Info : [stm32u5.cpu] starting gdb server on 3333
+Info : Listening on port 3333 for gdb connections
+Warn : [stm32u5.cpu] target was in unknown state when halt was requested
+===== arm v7m registers
+(0) r0 (/32)
+(1) r1 (/32)
+(2) r2 (/32)
+(3) r3 (/32)
+(4) r4 (/32)
+(5) r5 (/32)
+(6) r6 (/32)
+(7) r7 (/32)
+(8) r8 (/32)
+(9) r9 (/32)
+(10) r10 (/32)
+(11) r11 (/32)
+(12) r12 (/32)
+(13) sp (/32)
+(14) lr (/32)
+(15) pc (/32)
+(16) xpsr (/32)
+(17) msp (/32)
+(18) psp (/32)
+(20) primask (/1)
+(21) basepri (/8)
+(22) faultmask (/1)
+(23) control (/3)
+(42) d0 (/64)
+(43) d1 (/64)
+(44) d2 (/64)
+(45) d3 (/64)
+(46) d4 (/64)
+(47) d5 (/64)
+(48) d6 (/64)
+(49) d7 (/64)
+(50) d8 (/64)
+(51) d9 (/64)
+(52) d10 (/64)
+(53) d11 (/64)
+(54) d12 (/64)
+(55) d13 (/64)
+(56) d14 (/64)
+(57) d15 (/64)
+(58) fpscr (/32)
+===== Cortex-M DWT registers
+(60) dwt_ctrl (/32)
+(61) dwt_cyccnt (/32)
+(62) dwt_0_comp (/32)
+(63) dwt_0_mask (/4)
+(64) dwt_0_function (/32)
+(65) dwt_1_comp (/32)
+(66) dwt_1_mask (/4)
+(67) dwt_1_function (/32)
+(68) dwt_2_comp (/32)
+(69) dwt_2_mask (/4)
+(70) dwt_2_function (/32)
+(71) dwt_3_comp (/32)
+(72) dwt_3_mask (/4)
+(73) dwt_3_function (/32)
+0xe000ed28: 00000000 00000000 00000001 2001a048 2001a048
+0xe000ed24: 00070000
+shutdown command invoked

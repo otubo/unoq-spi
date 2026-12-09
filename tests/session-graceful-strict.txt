@@ -1,0 +1,33 @@
+UNOQ MODEM DAEMON: READY
+PASS: 128 blocks, 10001 bytes
+PASS: 256 blocks, 21031 bytes
+PASS: 384 blocks, 31095 bytes
+PASS: 512 blocks, 42063 bytes
+PASS: 640 blocks, 52190 bytes
+PASS: 768 blocks, 63096 bytes
+PASS: 896 blocks, 73347 bytes
+PASS: 1024 blocks, 84133 bytes
+Verified bytes: 84133
+Elapsed: 9.501s
+Throughput: 70844 bit/s
+VARIABLE UART PTY: PASS
+=== DAEMON FINAL STATISTICS ===
+SPI OWNERSHIP: ACQUIRED
+RDY START: PASS
+Session flags: 0x00000001
+SESSION SYNC: PASS next=113842
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 113842
+UNOQ MODEM DAEMON: READY
+UART DRAIN: START
+Session flags: 0x00000001
+SESSION DRAIN: PASS
+RDY STOP: PASS
+RDY events: 8273
+UART TX bytes: 84133
+UART RX bytes: 84133
+PTY delivered bytes: 84133
+SPI transactions: 8268
+Pipeline/retries: 4134
+Next sequence: 117976
+gpiochip1 70	unnamed         	input

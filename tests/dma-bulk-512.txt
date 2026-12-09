@@ -1,0 +1,57 @@
+Sketch uses 67840 bytes (8%) of program storage space. Maximum is 786432 bytes.
+Global variables use 28396 bytes (10%) of dynamic memory, leaving 233748 bytes for local variables. Maximum is 262144 bytes.
+Open On-Chip Debugger 0.12.0+dev-ge6a2c12f4 (2025-05-22-15:51)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+debug_level: 2
+clock_config
+/home/arduino/unoq-builds/experiment.mCWM89/core-experimental/firmwares/zephyr-arduino_uno_q_stm32u585xx.elf
+/home/arduino/unoq-builds/experiment.mCWM89/bulk-512/build/spi_bulk.ino.elf-zsk.bin
+Info : Linux GPIOD JTAG/SWD bitbang driver (libgpiod v2)
+Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+Info : SWD DPIDR 0x0be12477
+Info : [stm32u5.ap0] Examination succeed
+Info : [stm32u5.cpu] Cortex-M33 r0p4 processor detected
+Info : [stm32u5.cpu] target has 8 breakpoints, 4 watchpoints
+Info : [stm32u5.cpu] Examination succeed
+Info : [stm32u5.ap0] gdb port disabled
+Info : [stm32u5.cpu] starting gdb server on 3333
+Info : Listening on port 3333 for gdb connections
+CPU in Non-Secure state
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread 
+xPSR: 0xf9000000 pc: 0x08007d58 msp: 0x2000aa40
+Info : device idcode = 0x30076482 (STM32U57/U58xx - Rev U : 0x3007)
+Info : TZEN = 0 : TrustZone disabled by option bytes
+Info : RDP level 0 (0xAA)
+Info : flash size = 2048 KiB
+Info : flash mode : dual-bank
+Warn : Adding extra erase range, 0x08110900 .. 0x08111fff
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread 
+xPSR: 0xf9000000 pc: 0x08007d58 msp: 0x2000aa40
+shutdown command invoked
+BULK 512 FLASH: COMPLETE
+Frame size:  512 bytes
+Clock:       4000000 Hz (requested)
+Gap:         1000 us (requested)
+Passed:      1000/1000
+Failed:      0
+Elapsed:     2.233 s
+Throughput:  223.87 KiB/s
+Bitrate:     1.834 Mbps
+Frame size:  512 bytes
+Clock:       16000000 Hz (requested)
+Gap:         100 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     5.475 s
+Throughput:  913.28 KiB/s
+Bitrate:     7.482 Mbps
+Frame size:  512 bytes
+Clock:       16000000 Hz (requested)
+Gap:         0 us (requested)
+Passed:      10000/10000
+Failed:      0
+Elapsed:     3.705 s
+Throughput:  1349.45 KiB/s
+Bitrate:     11.055 Mbps

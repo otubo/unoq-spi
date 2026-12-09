@@ -1,0 +1,14 @@
+SPI OWNERSHIP: ACQUIRED
+RDY START: PASS
+Session flags: 0x00000000
+SESSION SYNC: PASS next=1
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 1
+UNOQ MODEM DAEMON: READY
+RDY STOP: PASS
+RDY events: 887
+UART TX bytes: 0
+UART RX bytes: 0
+SPI transactions: 884
+Pipeline/retries: 442
+Next sequence: 443

@@ -1,0 +1,14 @@
+[Unit]
+Description=UNO Q USB upstream selector socket
+DefaultDependencies=no
+Wants=usb-ethernet.service
+Conflicts=shutdown.target
+Before=shutdown.target
+After=usb-ethernet.service
+
+[Socket]
+ListenStream=0.0.0.0:80
+BindToDevice=usb0
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,113 @@
+Open On-Chip Debugger 0.12.0+dev-ge6a2c12f4 (2025-05-22-15:51)
+Licensed under GNU GPL v2
+For bug reports, read
+	http://openocd.org/doc/doxygen/bugs.html
+debug_level: 2
+clock_config
+/home/arduino/unoq-builds/hwcrc-experiment/core/firmwares/zephyr-arduino_uno_q_stm32u585xx.elf
+/home/arduino/unoq-builds/hwcrc-experiment/protocol-v2/build/spi_v2_hwcrc.ino.elf-zsk.bin
+Info : Linux GPIOD JTAG/SWD bitbang driver (libgpiod v2)
+Info : Note: The adapter "linuxgpiod" doesn't support configurable speed
+Info : SWD DPIDR 0x0be12477
+Info : [stm32u5.ap0] Examination succeed
+Info : [stm32u5.cpu] Cortex-M33 r0p4 processor detected
+Info : [stm32u5.cpu] target has 8 breakpoints, 4 watchpoints
+Info : [stm32u5.cpu] Examination succeed
+Info : [stm32u5.ap0] gdb port disabled
+Info : [stm32u5.cpu] starting gdb server on 3333
+Info : Listening on port 3333 for gdb connections
+CPU in Non-Secure state
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread
+xPSR: 0xf9000000 pc: 0x08007d94 msp: 0x2000aa58
+Info : device idcode = 0x30076482 (STM32U57/U58xx - Rev U : 0x3007)
+Info : TZEN = 0 : TrustZone disabled by option bytes
+Info : RDP level 0 (0xAA)
+Info : flash size = 2048 KiB
+Info : flash mode : dual-bank
+Info : Padding image section 0 at 0x08110f28 with 8 bytes (bank write end alignment)
+Warn : Adding extra erase range, 0x08110f30 .. 0x08111fff
+[stm32u5.cpu] halted due to breakpoint, current mode: Thread
+xPSR: 0xf9000000 pc: 0x08007d94 msp: 0x2000aa58
+shutdown command invoked
+=== HARDWARE CRC SMOKE TEST ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        4000000 Hz (requested)
+Gap:              1000 us
+Passed:           1000/1000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          4.355 s
+Payload bitrate:  2.755 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 100 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              100 us
+Passed:           10000/10000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          8.655 s
+Payload bitrate:  13.865 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 50 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              50 us
+Passed:           10000/10000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          8.151 s
+Payload bitrate:  14.723 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 25 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              25 us
+Passed:           10000/10000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          7.898 s
+Payload bitrate:  15.194 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 10 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              10 us
+Passed:           10000/10000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          7.744 s
+Payload bitrate:  15.495 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 5 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              5 us
+Passed:           10000/10000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          7.690 s
+Payload bitrate:  15.604 Mbps
+=== HARDWARE CRC / 24 MHz / GAP 0 us ===
+Frame 2 mismatch: validation=-4 seq=4294967295
+Frame 3 mismatch: validation=0 seq=2
+Frame 4 mismatch: validation=-4 seq=4294967295
+Frame 5 mismatch: validation=0 seq=4
+Frame 6 mismatch: validation=-4 seq=4294967295
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              0 us
+Passed:           9918/10000
+Failed:           82
+CRC errors:       41
+Transport errors: 0
+Elapsed:          6.872 s
+Payload bitrate:  17.319 Mbps

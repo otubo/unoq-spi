@@ -1,0 +1,21 @@
+=== CPU STRESS: 4 WORKERS ===
+ 12:41:18 up  6:04,  1 user,  load average: 0.56, 0.50, 0.40
+=== RDY UNDER CPU SATURATION ===
+=== ENABLE_RDY ===
+SPI clock: 24000000 Hz (requested)
+Frames: 100000
+ENABLE_RDY echo: PASS
+Elapsed: 69.825567 s
+Payload bitrate: 17.186 Mbps
+Mean transaction time: 698.249 us
+RDY events: 100001
+Payload frames verified: 100000/100000
+=== DISABLE_RDY ===
+DISABLE_RDY echo: PASS
+Legacy mode: PASS
+RDY session closed: PASS
+Injected scheduling stalls: 0
+RDY HANDSHAKE: PASS
+=== RDY UNDER CPU SATURATION: PASS ===
+ 12:42:28 up  6:06,  1 user,  load average: 3.48, 1.40, 0.72
+CPU STRESS WORKERS: STOPPED

@@ -1,0 +1,24 @@
+=== HOST BUILD ===
+HOST BUILD: PASS
+=== MCU BUILD ===
+Sketch uses 68260 bytes (8%) of program storage space. Maximum is 786432 bytes.
+Global variables use 30640 bytes (11%) of dynamic memory, leaving 231504 bytes for local variables. Maximum is 262144 bytes.
+MCU BUILD: PASS
+=== SPI DEVICES ===
+crw------- 1 root root 153, 0 Dec  8 09:20 /dev/spidev0.0
+=== FIRMWARE ARTIFACTS ===
+total 8.0M
+-rw-rw-r-- 1 arduino arduino  29K Dec  8 10:06 spi_v2.ino.bin
+-rw-r--r-- 1 arduino arduino  30K Dec  8 10:06 spi_v2.ino.bin-zsk.bin
+-rwxrwxr-x 1 arduino arduino 1.4M Dec  8 10:06 spi_v2.ino_check.tmp
+-rw-rw-r-- 1 arduino arduino 2.2M Dec  8 10:06 spi_v2.ino_debug.elf
+-rw-rw-r-- 1 arduino arduino  67K Dec  8 10:06 spi_v2.ino.elf
+-rw-r--r-- 1 arduino arduino  67K Dec  8 10:06 spi_v2.ino.elf-zsk.bin
+-rw-rw-r-- 1 arduino arduino  59K Dec  8 10:06 spi_v2.ino.hex
+-rw-rw-r-- 1 arduino arduino 994K Dec  8 10:06 spi_v2.ino.map
+-rw-rw-r-- 1 arduino arduino 2.3M Dec  8 10:06 spi_v2.ino_temp.elf
+-rw-rw-r-- 1 arduino arduino 998K Dec  8 10:06 spi_v2.ino_temp.map
+=== FLASH SCRIPT CONFIGURATION ===
+W="${UNOQ_BUILD_DIR:-$HOME/unoq-builds/cache-experiment}"
+EXP="${UNOQ_EXPERIMENTAL_CORE:-$W/core}"
+=== READY FOR HARDWARE TEST ===

@@ -1,0 +1,13 @@
+diff --git a/drivers/crc/crc_stm32.c b/drivers/crc/crc_stm32.c
+index 4aff8d78d4a..3b1c12deeb2 100644
+--- a/drivers/crc/crc_stm32.c
++++ b/drivers/crc/crc_stm32.c
+@@ -20,7 +20,7 @@
+ #include <zephyr/kernel.h>
+ 
+ #include <zephyr/logging/log.h>
+-LOG_MODULE_REGISTER(crc_stm32, CONFIG_CRC_LOG_LEVEL);
++LOG_MODULE_REGISTER(crc_stm32, CONFIG_CRC_DRIVER_LOG_LEVEL);
+ 
+ struct crc_stm32_config {
+ 	CRC_TypeDef *base;

@@ -1,0 +1,23 @@
+=== SHORT TRANSFER: 768 BYTES ===
+=== ENABLE_RDY ===
+=== SHORT TRANSFER INJECTION ===
+Expected frame size: 1536
+Injected transfer size: 768
+SPI ioctl returned: 768
+New RDY event within 500ms: yes
+RDY level: HIGH
+OBSERVED: different recovery behavior
+DMA abort response: PASS
+Post-abort session teardown: PASS
+SHORT TRANSFER RECOVERY: PASS
+SHORT TRANSFER OBSERVATION COMPLETE
+=== SHORT TRANSFER: 1535 BYTES ===
+=== ENABLE_RDY ===
+=== SHORT TRANSFER INJECTION ===
+Expected frame size: 1536
+Injected transfer size: 1535
+FAIL: DMA recovery did not rearm SPI
+SPI ioctl returned: 1535
+New RDY event within 500ms: no
+RDY level: LOW
+OBSERVED: different recovery behavior

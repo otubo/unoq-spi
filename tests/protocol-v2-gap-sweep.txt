@@ -1,0 +1,41 @@
+=== 24 MHz / GAP 1000 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              1000 us
+Passed:           2000/2000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          3.814 s
+Payload bitrate:  6.293 Mbps
+PASS: 1000 us
+=== 24 MHz / GAP 500 us ===
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              500 us
+Passed:           2000/2000
+Failed:           0
+CRC errors:       0
+Transport errors: 0
+Elapsed:          2.804 s
+Payload bitrate:  8.558 Mbps
+PASS: 500 us
+=== 24 MHz / GAP 250 us ===
+Frame 1 mismatch: validation=-4 seq=4294967295
+Frame 2 mismatch: validation=0 seq=1
+Frame 3 mismatch: validation=-4 seq=4294967295
+Frame 4 mismatch: validation=0 seq=3
+Frame 5 mismatch: validation=-4 seq=4294967295
+Frame size:       1536 bytes
+Payload size:     1500 bytes
+SPI clock:        24000000 Hz (requested)
+Gap:              250 us
+Passed:           1892/2000
+Failed:           108
+CRC errors:       54
+Transport errors: 0
+Elapsed:          2.297 s
+Payload bitrate:  9.885 Mbps
+FAIL: 250 us

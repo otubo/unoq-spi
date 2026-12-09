@@ -1,0 +1,42 @@
+diff --git a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
+index 942e67e..1e4902b 100644
+--- a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
++++ b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.conf
+@@ -52,3 +52,6 @@ CONFIG_STM32_BACKUP_SRAM=y
+ CONFIG_DYNAMIC_INTERRUPTS=y
+ CONFIG_GEN_ISR_TABLES=y
+ CONFIG_SHARED_INTERRUPTS=y
++CONFIG_SPI_STM32_DMA=y
++CONFIG_CRC_DRIVER=y
++CONFIG_CRC_STM32=y
+diff --git a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.overlay b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.overlay
+index f24e1b6..f84cfdc 100644
+--- a/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.overlay
++++ b/variants/arduino_uno_q_stm32u585xx/arduino_uno_q_stm32u585xx.overlay
+@@ -1,3 +1,4 @@
++#include <zephyr/dt-bindings/dma/stm32_dma.h>
+ /*
+  * Copyright (c) Arduino s.r.l. and/or its affiliated companies
+  *
+@@ -226,6 +227,13 @@
+ };
+ 
+ &spi3 {
++    dmas = <&gpdma1 2 10
++             (STM32_DMA_PERIPH_RX | STM32_DMA_PRIORITY_HIGH)>,
++           <&gpdma1 3 11
++             (STM32_DMA_PERIPH_TX | STM32_DMA_PRIORITY_HIGH)>;
++
++    dma-names = "rx", "tx";
++
+ 	zephyr,deferred-init;
+ 	device0: device@0 {
+         compatible = "zephyr,spi-slave";
+@@ -440,3 +448,7 @@
+ 		dac-resolution = <12>;
+ 	};
+ };
++
++&crc {
++	status = "okay";
++};

@@ -12,3 +12,6 @@ Module.symvers
 modules.order
 .tmp_versions/
 /linux/unoqctl
+linux/spi_bulk
+
+/build/

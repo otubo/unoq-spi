@@ -1,0 +1,215 @@
+Client serial: /dev/pts/4
+Modem serial: /dev/pts/5
+=== MODEM INITIALIZATION AND DIALING ===
+=== DYNAMIC IP ASSIGNMENT ===
+2: ppp0: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 3
+    inet 10.203.0.1 peer 10.203.0.2/32 scope global ppp0
+       valid_lft forever preferred_lft forever
+2: ppp0: <POINTOPOINT,MULTICAST,NOARP,UP,LOWER_UP> mtu 1500 qdisc pfifo_fast state UNKNOWN group default qlen 3
+    inet 10.203.0.2 peer 10.203.0.1/32 scope global ppp0
+       valid_lft forever preferred_lft forever
+=== ROUTES ===
+10.203.0.2 dev ppp0 proto kernel scope link src 10.203.0.1
+10.203.0.1 dev ppp0 proto kernel scope link src 10.203.0.2
+=== CLIENT TO NETWORK ===
+PING 10.203.0.2 (10.203.0.2) 256(284) bytes of data.
+264 bytes from 10.203.0.2: icmp_seq=1 ttl=64 time=301 ms
+264 bytes from 10.203.0.2: icmp_seq=2 ttl=64 time=318 ms
+264 bytes from 10.203.0.2: icmp_seq=3 ttl=64 time=309 ms
+
+--- 10.203.0.2 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2001ms
+rtt min/avg/max/mdev = 301.404/309.331/317.996/6.793 ms
+=== NETWORK TO CLIENT ===
+PING 10.203.0.1 (10.203.0.1) 256(284) bytes of data.
+264 bytes from 10.203.0.1: icmp_seq=1 ttl=64 time=309 ms
+264 bytes from 10.203.0.1: icmp_seq=2 ttl=64 time=297 ms
+264 bytes from 10.203.0.1: icmp_seq=3 ttl=64 time=313 ms
+
+--- 10.203.0.1 ping statistics ---
+3 packets transmitted, 3 received, 0% packet loss, time 2002ms
+rtt min/avg/max/mdev = 297.008/306.270/312.730/6.717 ms
+=== VIRTUAL LTE MODEM END-TO-END: PASS ===
+=== CLEANUP ===
+=== client.log ===
+abort on (ERROR)
+abort on (NO CARRIER)
+abort on (BUSY)
+abort on (NO DIALTONE)
+timeout set to 10 seconds
+send (AT^M)
+expect (OK)
+^M
+OK
+ -- got it
+
+send (ATE0^M)
+expect (OK)
+^M
+^M
+OK
+ -- got it
+
+send (AT+CPIN?^M)
+expect (READY)
+^M
+^M
++CPIN: READY
+ -- got it
+
+send (^M)
+expect (OK)
+^M
+^M
+OK
+ -- got it
+
+send (AT+CSQ^M)
+expect (OK)
+^M
+^M
++CSQ: 25,99^M
+^M
+OK
+ -- got it
+
+send (AT+CEREG?^M)
+expect (OK)
+^M
+^M
++CEREG: 0,1^M
+^M
+OK
+ -- got it
+
+send (AT+CGATT?^M)
+expect (OK)
+^M
+^M
++CGATT: 1^M
+^M
+OK
+ -- got it
+
+send (AT+CGDCONT=1,"IP","internet"^M)
+expect (OK)
+^M
+^M
+OK
+ -- got it
+
+send (ATD*99#^M)
+expect (CONNECT)
+^M
+^M
+CONNECT
+ -- got it
+
+send ()
+Script /usr/sbin/chat -v -s -f /home/arduino/unoq-spi/linux/unoq-modem.chat finished (pid 1966), status = 0x0
+Serial connection established.
+using channel 1
+Using interface ppp0
+Connect: ppp0 <--> /dev/pts/4
+rcvd [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0xfbe7ee81> <pcomp> <accomp>]
+sent [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0xbc456f2e> <pcomp> <accomp>]
+sent [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0xfbe7ee81> <pcomp> <accomp>]
+rcvd [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0xbc456f2e> <pcomp> <accomp>]
+sent [LCP EchoReq id=0x0 magic=0xbc456f2e]
+kernel does not support PPP filtering
+sent [IPCP ConfReq id=0x1 <addr 0.0.0.0>]
+rcvd [LCP EchoReq id=0x0 magic=0xfbe7ee81]
+sent [LCP EchoRep id=0x0 magic=0xbc456f2e]
+rcvd [IPCP ConfReq id=0x1 <addr 10.203.0.2>]
+sent [IPCP ConfAck id=0x1 <addr 10.203.0.2>]
+rcvd [LCP EchoRep id=0x0 magic=0xfbe7ee81]
+rcvd [IPCP ConfNak id=0x1 <addr 10.203.0.1>]
+sent [IPCP ConfReq id=0x2 <addr 10.203.0.1>]
+rcvd [IPCP ConfAck id=0x2 <addr 10.203.0.1>]
+Script /etc/ppp/ip-pre-up started (pid 1986)
+Script /etc/ppp/ip-pre-up finished (pid 1986), status = 0x0
+local  IP address 10.203.0.1
+remote IP address 10.203.0.2
+Script /bin/true started (pid 1989)
+Script /bin/true finished (pid 1989), status = 0x0
+Terminating on signal 15
+Connect time 0.1 minutes.
+Sent 1704 bytes, received 1704 bytes.
+Script /bin/true started (pid 2001)
+sent [LCP TermReq id=0x2 "User request"]
+Modem hangup
+Connection terminated.
+Script /bin/true finished (pid 2001), status = 0x0
+=== modemd.log ===
+Device: /dev/unoq-modem -> /dev/pts/3
+Initial sequence: 494
+UNOQ MODEM DAEMON: READY
+UART TX bytes: 4005
+UART RX bytes: 4005
+SPI transactions: 714
+Pipeline/retries: 357
+Next sequence: 851
+=== modem.log ===
+VIRTUAL LTE MODEM: COMMAND MODE
+HOST -> MODEM: AT
+MODEM -> HOST: OK
+HOST -> MODEM: ATE0
+MODEM -> HOST: OK
+HOST -> MODEM: AT+CPIN?
+MODEM -> HOST: +CPIN: READY
+
+OK
+HOST -> MODEM: AT+CSQ
+MODEM -> HOST: +CSQ: 25,99
+
+OK
+HOST -> MODEM: AT+CEREG?
+MODEM -> HOST: +CEREG: 0,1
+
+OK
+HOST -> MODEM: AT+CGATT?
+MODEM -> HOST: +CGATT: 1
+
+OK
+HOST -> MODEM: AT+CGDCONT=1,"IP","internet"
+MODEM -> HOST: OK
+HOST -> MODEM: ATD*99#
+MODEM -> HOST: CONNECT
+VIRTUAL LTE MODEM: DATA MODE
+using channel 1
+Using interface ppp0
+Connect: ppp0 <--> /dev/pts/5
+sent [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0xfbe7ee81> <pcomp> <accomp>]
+rcvd [LCP ConfReq id=0x1 <asyncmap 0x0> <magic 0xbc456f2e> <pcomp> <accomp>]
+sent [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0xbc456f2e> <pcomp> <accomp>]
+rcvd [LCP ConfAck id=0x1 <asyncmap 0x0> <magic 0xfbe7ee81> <pcomp> <accomp>]
+sent [LCP EchoReq id=0x0 magic=0xfbe7ee81]
+kernel does not support PPP filtering
+sent [IPCP ConfReq id=0x1 <addr 10.203.0.2>]
+rcvd [LCP EchoReq id=0x0 magic=0xbc456f2e]
+sent [LCP EchoRep id=0x0 magic=0xfbe7ee81]
+rcvd [IPCP ConfReq id=0x1 <addr 0.0.0.0>]
+sent [IPCP ConfNak id=0x1 <addr 10.203.0.1>]
+rcvd [LCP EchoRep id=0x0 magic=0xbc456f2e]
+rcvd [IPCP ConfAck id=0x1 <addr 10.203.0.2>]
+rcvd [IPCP ConfReq id=0x2 <addr 10.203.0.1>]
+sent [IPCP ConfAck id=0x2 <addr 10.203.0.1>]
+Script /etc/ppp/ip-pre-up started (pid 1982)
+Script /etc/ppp/ip-pre-up finished (pid 1982), status = 0x0
+local  IP address 10.203.0.2
+remote IP address 10.203.0.1
+Script /bin/true started (pid 1985)
+Script /bin/true finished (pid 1985), status = 0x0
+Terminating on signal 15
+Connect time 0.1 minutes.
+Sent 1704 bytes, received 1704 bytes.
+Script /bin/true started (pid 2002)
+sent [LCP TermReq id=0x2 "User request"]
+Modem hangup
+Connection terminated.
+Script /bin/true finished (pid 2002), status = 0x0
+=== relay.log ===
+PPP HARDWARE RELAY: READY
+PPP A -> B hardware bytes: 1988
+PPP B -> A hardware bytes: 2017
+Total hardware bytes: 4005

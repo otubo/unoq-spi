@@ -1,0 +1,14 @@
+[Unit]
+Description=UNO Q USB upstream selector
+Requires=unoq-upstream.socket
+After=unoq-upstream.socket
+
+[Service]
+ExecStart=/usr/bin/python3 -I -B /usr/local/lib/unoq-upstream/upstream.py
+NoNewPrivileges=yes
+ProtectHome=yes
+ProtectSystem=strict
+ReadWritePaths=/run/lock
+ProtectKernelModules=yes
+PrivateTmp=yes
+CapabilityBoundingSet=CAP_NET_ADMIN

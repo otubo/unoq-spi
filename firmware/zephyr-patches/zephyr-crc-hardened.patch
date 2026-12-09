@@ -1,0 +1,87 @@
+diff --git a/drivers/crc/crc_stm32.c b/drivers/crc/crc_stm32.c
+index 4aff8d78d4a..ba81c880ab9 100644
+--- a/drivers/crc/crc_stm32.c
++++ b/drivers/crc/crc_stm32.c
+@@ -20,7 +20,7 @@
+ #include <zephyr/kernel.h>
+ 
+ #include <zephyr/logging/log.h>
+-LOG_MODULE_REGISTER(crc_stm32, CONFIG_CRC_LOG_LEVEL);
++LOG_MODULE_REGISTER(crc_stm32, CONFIG_CRC_DRIVER_LOG_LEVEL);
+ 
+ struct crc_stm32_config {
+ 	CRC_TypeDef *base;
+@@ -37,6 +37,7 @@ struct crc_stm32_data {
+ #if defined(CONFIG_CRC_STM32_DMA)
+ 	struct k_sem dma_sync;
+ 	int dma_transfer_status;
++	bool dma_unavailable;
+ 	struct dma_config dma_config;
+ 	struct dma_block_config dma_block;
+ #endif /* CONFIG_CRC_STM32_DMA */
+@@ -153,7 +154,8 @@ static int crc_stm32_update(const struct device *dev, struct crc_ctx *ctx, const
+ 	 * Perform a DMA transfer if the buffer size is
+ 	 * as large as threshold specified in Kconfig.
+ 	 */
+-	if (bufsize >= CONFIG_CRC_STM32_DMA_THRESHOLD) {
++	if (!((struct crc_stm32_data *)dev->data)->dma_unavailable &&
++	    bufsize >= CONFIG_CRC_STM32_DMA_THRESHOLD) {
+ 		struct crc_stm32_data *data = dev->data;
+ 		int ret;
+ 
+@@ -161,24 +163,45 @@ static int crc_stm32_update(const struct device *dev, struct crc_ctx *ctx, const
+ 		sys_cache_data_flush_range((void *)buffer, bufsize);
+ 
+ 		k_sem_reset(&data->dma_sync);
++		data->dma_transfer_status = -EINPROGRESS;
+ 
+ 		ret = dma_reload(config->dmac, config->dma_channel,
+ 			(uintptr_t)buffer, (uintptr_t)&config->base->DR, bufsize);
+-		if (ret != 0) {
+-			LOG_ERR("dma_reload() failed: %d", ret);
+-			return ret;
++
++		if (ret == 0) {
++			ret = k_sem_take(&data->dma_sync, K_MSEC(100));
++
++			if (ret == -EAGAIN) {
++				ret = -ETIMEDOUT;
++			}
++
++			if (ret == 0 &&
++			    data->dma_transfer_status != DMA_STATUS_COMPLETE) {
++				ret = -EIO;
++			}
+ 		}
+ 
+-		/* Wait until DMA transfer is complete */
+-		k_sem_take(&data->dma_sync, K_FOREVER);
++		if (ret != 0) {
++			LOG_ERR("CRC DMA transfer failed: %d", ret);
+ 
+-		if (data->dma_transfer_status != DMA_STATUS_COMPLETE) {
+-			LOG_ERR("DMA transfer failure (status=%d)", data->dma_transfer_status);
++			int stop_ret = dma_stop(config->dmac,
++						config->dma_channel);
+ 
+-			/* Abort CRC computation and release device in case of failure */
+-			crc_stm32_release(dev, ctx);
++			if (stop_ret != 0) {
++				LOG_ERR("CRC DMA stop failed: %d", stop_ret);
++				k_panic();
++			}
++
++			k_sem_reset(&data->dma_sync);
++
++			if (dma_config(config->dmac, config->dma_channel,
++				       &data->dma_config) != 0) {
++				data->dma_unavailable = true;
++				LOG_ERR("CRC DMA unavailable; using CPU fallback");
++			}
+ 
+-			return -EIO;
++			crc_stm32_release(dev, ctx);
++			return ret;
+ 		}
+ 
+ 		return 0;
