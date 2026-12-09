@@ -1,16 +1,16 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#12272b">
-<title>EDUARDUINO · Conexão USB</title>
+<title>EDUARDUINO · USB connection</title>
 <style>
 *{box-sizing:border-box}html{background:#12272b;color:#eaf1eb;font:17px/1.5 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif}body{margin:0}main{max-width:39rem;margin:auto;padding:max(2rem,env(safe-area-inset-top)) max(1.25rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1.25rem,env(safe-area-inset-left))}
 header{font-weight:750;letter-spacing:.13em;font-size:.81rem;border-bottom:1px solid #496264;padding-bottom:1rem}h1{font-size:clamp(2.4rem,9vw,4rem);line-height:1.04;letter-spacing:-.055em;margin:2.4rem 0 .7rem}p{margin:.5rem 0;color:#cbd9d5}section{background:#edf1e9;color:#14282a;border-radius:20px;margin-top:1.7rem;padding:1.25rem}h2{font-size:1.25rem;margin:0}section p{color:#3f5655;margin:.2rem 0 .9rem}button{font:inherit;font-weight:650;border:0;background:#b9ed91;color:#172c24;border-radius:12px;width:100%;padding:.9rem;min-height:48px;cursor:pointer}button:focus-visible{outline:3px solid #20738b;outline-offset:3px}button:disabled{opacity:.68;cursor:default}.lte{margin-top:1rem;border:1px solid #496264;border-radius:16px;padding:1.1rem 1.25rem;color:#cbd9d5;display:flex;align-items:center;justify-content:space-between}.lte button{width:auto;background:transparent;color:inherit;padding:0;min-height:44px;text-align:left}.lte span{font-size:.87rem}footer{min-height:3rem;padding-top:1rem;color:#d4e6d9}
 </style>
-<main><header>EDUARDUINO</header><h1>Conexão USB</h1><p>Escolha como o iPad acessa a internet pelo USB-C.</p>
-<section><h2>Wi-Fi</h2><p id="state" role="status">Consultando a placa…</p><button id="wifi" type="button">Usar Wi-Fi</button><p style="margin:1rem 0 0"><a style="color:#244a40" href="/wifi">Configurar redes Wi-Fi →</a></p></section>
-<div class="lte"><button type="button" disabled>LTE</button><span>Indisponível</span></div>
+<main><header>EDUARDUINO</header><h1>USB connection</h1><p>Choose how your iPad accesses the Internet over USB-C.</p>
+<section><h2>Wi-Fi</h2><p id="state" role="status">Checking board status…</p><button id="wifi" type="button">Use Wi-Fi</button><p style="margin:1rem 0 0"><a style="color:#244a40" href="/wifi">Configure Wi-Fi networks →</a></p></section>
+<div class="lte"><button type="button" disabled>LTE</button><span>Unavailable</span></div>
 <footer id="result" role="status"></footer></main>
 <script>
 const wifi=document.getElementById("wifi"),state=document.getElementById("state"),result=document.getElementById("result");
@@ -19,15 +19,15 @@ async function refresh(){
     const response=await fetch("/api/status",{cache:"no-store"});
     if(!response.ok) throw Error();
     const s=await response.json();
-    state.textContent=s.wifi && s.router && s.rules && s.forwarding && s.dhcp ? "Ativo para dispositivos USB." : s.wifi ? "Wi-Fi conectado. O roteamento USB precisa ser ativado." : "A placa está sem saída padrão pelo Wi-Fi.";
-  }catch{state.textContent="Placa indisponível. Confira a conexão USB-C."}
+    state.textContent=s.wifi && s.router && s.rules && s.forwarding && s.dhcp ? "Active for USB devices." : s.wifi ? "Wi-Fi connected. USB routing needs to be enabled." : "The board has no default route over Wi-Fi.";
+  }catch{state.textContent="Board unavailable. Check the USB-C connection."}
 }
 wifi.onclick=async()=>{
-  wifi.disabled=true; result.textContent="Aplicando…";
+  wifi.disabled=true; result.textContent="Applying…";
   try{
     const r=await fetch("/api/upstream/wifi",{method:"POST",headers:{"X-UNOQ-Action":"wifi"}});
-    const body=await r.json();result.textContent=body.message || "A placa recusou a solicitação.";
-  }catch{result.textContent="Não foi possível aplicar. Confira o cabo USB-C."}
+    const body=await r.json();result.textContent=body.message || "The board rejected the request.";
+  }catch{result.textContent="Could not apply the settings. Check the USB-C cable."}
   finally{await refresh();wifi.disabled=false}
 };
 window.addEventListener("pageshow",refresh);

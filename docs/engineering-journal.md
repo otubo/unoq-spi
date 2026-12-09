@@ -487,3 +487,14 @@ and saving or discarding a temporary profile after activation.
 Tests did not switch or remove the board's live Wi-Fi connection. Safari
 on physical hardware and real association using the web form remain
 deployment acceptance checks. The panel was not installed or started.
+
+## English web interface
+
+Translated both USB management pages and the user-facing backend
+messages to English. Updated the HTML language metadata, README link
+label and HTTP regression assertion to match. No API paths, request
+fields, network operations or access controls were changed.
+
+Staged diff review, whitespace checks and Python syntax validation
+passed. The HTTP regression suite and browser acceptance checks were
+not run in this MCP session.

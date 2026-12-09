@@ -57,10 +57,10 @@ def enable_wifi():
         try:
             fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            return 409, "O gateway está ocupado. Tente novamente depois do teste."
+            return 409, "The gateway is busy. Try again after the test."
         state = status()
         if not state["wifi"]:
-            return 409, "Conecte o EDUARDUINO ao Wi-Fi para usar esta saída."
+            return 409, "Connect EDUARDUINO to Wi-Fi to use this uplink."
         if not state["forwarding"]:
             run("/usr/sbin/sysctl", "-w", "net.ipv4.ip_forward=1")
         if not state["router"] or not state["rules"]:
@@ -68,8 +68,8 @@ def enable_wifi():
         if not state["dhcp"]:
             run(SYSTEMCTL, "start", DHCP)
         if not all(status().values()):
-            return 503, "O roteamento USB ainda não está pronto."
-        return 200, "Wi-Fi selecionado. O tráfego USB usa a saída Wi-Fi."
+            return 503, "USB routing is not ready yet."
+        return 200, "Wi-Fi selected. USB traffic uses the Wi-Fi uplink."
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -96,13 +96,13 @@ class Handler(BaseHTTPRequestHandler):
             try:
                 return self.reply(200, wifi.snapshot())
             except (ValueError, OSError, wifi.GLib.Error):
-                return self.reply(503, {"message": "Não foi possível consultar o Wi-Fi."})
+                return self.reply(503, {"message": "Could not retrieve Wi-Fi status."})
         if self.path != "/api/status":
             return self.reply(404, {})
         try:
             self.reply(200, status())
         except (OSError, ValueError, IndexError, subprocess.SubprocessError):
-            self.reply(503, {"message": "Não foi possível consultar a placa."})
+            self.reply(503, {"message": "Could not retrieve board status."})
 
     def local_host(self):
         local = self.connection.getsockname()[0]
@@ -112,7 +112,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             length = int(self.headers.get("Content-Length", "0"))
             if not 0 < length <= 4096 or self.headers.get_content_type() != "application/json":
-                return self.reply(400, {"message": "Solicitação inválida."})
+                return self.reply(400, {"message": "Invalid request."})
             self.connection.settimeout(8)
             data = json.loads(self.rfile.read(length))
             if not isinstance(data, dict):
@@ -120,15 +120,15 @@ class Handler(BaseHTTPRequestHandler):
             with open("/run/lock/unoq-gateway.lock", "a") as lock:
                 fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
                 wifi.change(data)
-            return self.reply(200, {"message": "Configuração aplicada."})
+            return self.reply(200, {"message": "Settings applied."})
         except BlockingIOError:
-            return self.reply(409, {"message": "Outra operação está em andamento."})
+            return self.reply(409, {"message": "Another operation is in progress."})
         except wifi.WifiError as error:
             return self.reply(400, {"message": str(error)})
         except (ValueError, UnicodeError):
-            return self.reply(400, {"message": "Dados inválidos."})
+            return self.reply(400, {"message": "Invalid data."})
         except (OSError, subprocess.SubprocessError, wifi.GLib.Error):
-            return self.reply(503, {"message": "O gerenciador Wi-Fi não concluiu a operação."})
+            return self.reply(503, {"message": "The Wi-Fi manager could not complete the operation."})
 
     def do_POST(self):
         if self.path not in ("/api/upstream/wifi", "/api/wifi"):
@@ -142,7 +142,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             code, message = enable_wifi()
         except (OSError, ValueError, IndexError, subprocess.SubprocessError):
-            code, message = HTTPStatus.SERVICE_UNAVAILABLE, "Falha ao aplicar a configuração Wi-Fi."
+            code, message = HTTPStatus.SERVICE_UNAVAILABLE, "Could not apply Wi-Fi settings."
         self.reply(code, {"message": message})
 
     def log_message(self, fmt, *args):

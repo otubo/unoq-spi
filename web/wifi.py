@@ -23,7 +23,7 @@ def nmcli(*args):
     result = subprocess.run(["/usr/bin/nmcli", "--wait", "25", *args],
                             capture_output=True, timeout=30)
     if result.returncode:
-        raise WifiError("O NetworkManager não concluiu a operação. Confira a rede e tente novamente.")
+        raise WifiError("NetworkManager could not complete the operation. Check the network and try again.")
 
 
 def ssid_text(setting):
@@ -55,7 +55,7 @@ def snapshot():
     client = NM.Client.new(None)
     dev = client.get_device_by_iface(IFACE)
     if not dev:
-        raise WifiError("Interface Wi-Fi indisponível.")
+        raise WifiError("Wi-Fi interface unavailable.")
     active = dev.get_active_connection()
     config = dev.get_ip4_config()
     nets = {}
@@ -89,13 +89,13 @@ def snapshot():
 def new_connection(data, dev):
     name, mode, password = data.get("ssid"), data.get("security"), data.get("password", "")
     if not isinstance(name, str) or not 1 <= len(name.encode()) <= 32 or "\0" in name:
-        raise WifiError("Informe um nome de rede de até 32 bytes.")
+        raise WifiError("Enter a network name of up to 32 bytes.")
     if mode not in ("open", "wpa-psk", "sae") or not isinstance(password, str):
-        raise WifiError("Tipo de rede não suportado para um novo perfil.")
+        raise WifiError("Network type not supported for a new profile.")
     if mode == "wpa-psk" and not (8 <= len(password.encode()) <= 63 or re.fullmatch("[0-9A-Fa-f]{64}", password)):
-        raise WifiError("Confira o tamanho da senha WPA.")
+        raise WifiError("Check the WPA password length.")
     if mode == "sae" and not 1 <= len(password.encode()) <= 63:
-        raise WifiError("Informe a senha WPA3.")
+        raise WifiError("Enter the WPA3 password.")
     uid = str(uuid.uuid4())
     settings = {"connection": {"type": VAR("s", "802-11-wireless"), "uuid": VAR("s", uid),
                                "id": VAR("s", name), "interface-name": VAR("s", IFACE),
@@ -121,7 +121,7 @@ def new_connection(data, dev):
             if state in (3, 4):
                 break
             time.sleep(.4)
-        raise WifiError("Falha na conexão. Confira a senha e o sinal.")
+        raise WifiError("Connection failed. Check the password and signal.")
     except Exception:
         try:
             call(profile, BUS + ".Settings.Connection", "Delete")
@@ -135,21 +135,21 @@ def change(data):
     client = NM.Client.new(None)
     dev = client.get_device_by_iface(IFACE)
     if not dev:
-        raise WifiError("Interface Wi-Fi indisponível.")
+        raise WifiError("Wi-Fi interface unavailable.")
     if action == "scan":
         nmcli("-t", "-f", "SSID", "device", "wifi", "list", "ifname", IFACE, "--rescan", "yes")
     elif action == "disconnect":
         nmcli("device", "disconnect", IFACE)
     elif action == "radio" and isinstance(data.get("enabled"), bool):
         if any(isinstance(d, NM.DeviceWifi) and d.get_iface() != IFACE for d in client.get_devices()):
-            raise WifiError("Há outras interfaces Wi-Fi na placa.")
+            raise WifiError("The board has other Wi-Fi interfaces.")
         nmcli("radio", "wifi", "on" if data["enabled"] else "off")
     elif action == "join":
         new_connection(data, dev)
     else:
         uid = data.get("id")
         if not isinstance(uid, str) or uid not in profiles(client):
-            raise WifiError("Perfil Wi-Fi indisponível.")
+            raise WifiError("Wi-Fi profile unavailable.")
         if action == "connect":
             nmcli("connection", "up", "uuid", uid, "ifname", IFACE)
         elif action == "forget":
@@ -157,19 +157,19 @@ def change(data):
         elif action == "ipv4":
             method = data.get("method")
             if method not in ("auto", "manual"):
-                raise WifiError("Selecione DHCP ou IPv4 manual.")
+                raise WifiError("Select DHCP or manual IPv4 configuration.")
             try:
                 addresses = [str(ipaddress.IPv4Interface(v.strip())) for v in data["address"].split(",") if v.strip()] if method == "manual" else []
                 gateway = str(ipaddress.IPv4Address(data["gateway"])) if method == "manual" and data.get("gateway") else ""
                 dns = [str(ipaddress.IPv4Address(v.strip())) for v in data["dns"].split(",") if v.strip()]
             except (ValueError, KeyError, AttributeError):
-                raise WifiError("Confira o endereço IPv4, o prefixo, o gateway e o DNS.") from None
+                raise WifiError("Check the IPv4 address, prefix, gateway and DNS.") from None
             if method == "manual" and not addresses:
-                raise WifiError("Informe o endereço com prefixo, por exemplo 192.0.2.2/24.")
+                raise WifiError("Enter an address with a prefix, for example 192.0.2.2/24.")
             nmcli("connection", "modify", "uuid", uid, "ipv4.method", method,
                   "ipv4.addresses", ",".join(addresses), "ipv4.gateway", gateway,
                   "ipv4.dns", ",".join(dns), "ipv4.ignore-auto-dns", "yes" if dns else "no")
         elif action == "auto" and isinstance(data.get("enabled"), bool):
             nmcli("connection", "modify", "uuid", uid, "connection.autoconnect", "yes" if data["enabled"] else "no")
         else:
-            raise WifiError("Operação desconhecida.")
+            raise WifiError("Unknown operation.")

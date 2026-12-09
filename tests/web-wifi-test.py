@@ -90,7 +90,7 @@ class HTTP(unittest.TestCase):
                 c.close()
                 return result
             try:
-                self.assertIn(b"Redes salvas",request("GET","/wifi")[1])
+                self.assertIn(b"Saved networks",request("GET","/wifi")[1])
                 with patch.object(wifi,"snapshot",return_value={"radio":True}):
                     self.assertEqual(request("GET","/api/wifi")[0],200)
                     self.assertEqual(request("GET","/api/wifi",{"Host":"bad.test"})[0],403)

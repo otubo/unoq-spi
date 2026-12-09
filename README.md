@@ -233,7 +233,7 @@ stop serving the panel, disable and stop the socket and stop the service.
 
 ### Board Wi-Fi settings
 
-Open **Configurar redes Wi-Fi** in the USB panel. Search for nearby
+Open **Configure Wi-Fi networks** in the USB panel. Search for nearby
 networks, join an open or WPA/WPA2/WPA3 Personal network, enter a hidden
 SSID, reconnect or forget a saved station profile, toggle the radio or
 set autoconnect. Existing enterprise station profiles can be activated.
