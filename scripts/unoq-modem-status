@@ -1,0 +1,23 @@
+#!/bin/sh
+# Report only modem transport state. No network changes or journal dump.
+set -eu
+
+state=$(systemctl show unoq-modemd.service --no-pager \
+    -p LoadState -p ActiveState -p SubState -p Type -p Result -p NRestarts)
+printf '%s\n' "$state"
+
+if [ -c /dev/unoq-modem ]; then
+    printf 'ModemEndpoint=present\n'
+else
+    printf 'ModemEndpoint=missing\n'
+    exit 1
+fi
+
+if printf '%s\n' "$state" | grep -Fxq 'Type=notify'; then
+    printf 'ReadinessProtocol=notify\n'
+else
+    printf 'ReadinessProtocol=unavailable\n'
+fi
+
+printf '%s\n' "$state" | grep -Fxq 'LoadState=loaded' &&
+    printf '%s\n' "$state" | grep -Fxq 'ActiveState=active'

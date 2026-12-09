@@ -191,3 +191,8 @@ When replacing an existing deployment, save both installed files before
 stopping the service so they can be restored together. Stop any PPP client
 or test gateway that is using the transport before replacing the daemon.
 The virtual LTE gateway is a lab fixture and runs separately.
+
+Run `scripts/unoq-modem-status` from the checkout for the service state,
+restart count, readiness protocol and PTY presence. A zero exit status
+means the service is active and the endpoint exists. It does not assert
+that a SIM is registered or that the data path is working.

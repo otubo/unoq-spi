@@ -330,3 +330,12 @@ fixtures are excluded from the staged installation.
 Two clean default builds on the board compared byte for byte. Staging
 installed only the expected files with modes 0755 and 0644, and both
 files matched the build outputs. Production deployment remains pending.
+
+## v0.29 transport diagnostics
+
+Added an unprivileged status command for service state, restart count,
+readiness protocol and endpoint presence. It queries systemd and the
+local PTY entry without retrieving journal or modem data. The live
+baseline reports active, endpoint present and readiness unavailable.
+Stubbed systemd tests passed for the notify protocol and failed state.
+An isolated mount with an empty device directory verified the missing endpoint failure.
