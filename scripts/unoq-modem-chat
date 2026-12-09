@@ -1,0 +1,26 @@
+#!/bin/sh
+# AT/PPP modem profile. Accept an APN as one argument and use PPP's serial stdio.
+set -eu
+export LC_ALL=C
+
+if [ "$#" -ne 1 ]; then
+    printf 'Usage: %s APN\n' "$0" >&2
+    exit 2
+fi
+
+apn=$1
+case "$apn" in
+    ''|*[!A-Za-z0-9.-]*|.*|*.|*..*)
+        printf 'Invalid APN\n' >&2
+        exit 2 ;;
+esac
+if [ "${#apn}" -gt 100 ]; then
+    printf 'Invalid APN\n' >&2
+    exit 2
+fi
+
+exec /usr/sbin/chat -t 10 \
+    ABORT ERROR ABORT 'NO CARRIER' ABORT BUSY ABORT 'NO DIALTONE' \
+    ABORT '+CPIN: SIM PIN' ABORT '+CPIN: SIM PUK' \
+    '' AT OK ATE0 OK 'AT+CPIN?' '+CPIN: READY' '\c' \
+    OK "AT+CGDCONT=1,\"IP\",\"$apn\"" OK 'ATD*99#' CONNECT '\c'

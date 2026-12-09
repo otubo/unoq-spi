@@ -339,3 +339,12 @@ local PTY entry without retrieving journal or modem data. The live
 baseline reports active, endpoint present and readiness unavailable.
 Stubbed systemd tests passed for the notify protocol and failed state.
 An isolated mount with an empty device directory verified the missing endpoint failure.
+
+## v0.26 configurable AT/PPP profile
+
+Added an AT/PPP connection helper that validates a supplied APN, checks
+SIM readiness and rejects PIN and PUK states before dialing. The
+existing lab chat profile remains the default for gateway scripts.
+PTY tests using the real chat utility passed for two APNs, SIM READY,
+SIM PIN, SIM PUK and invalid APN inputs. Physical modem and SIM
+validation remain pending.

@@ -196,3 +196,8 @@ Run `scripts/unoq-modem-status` from the checkout for the service state,
 restart count, readiness protocol and PTY presence. A zero exit status
 means the service is active and the endpoint exists. It does not assert
 that a SIM is registered or that the data path is working.
+
+For an AT modem that supports PPP, point pppd's connect command at
+`scripts/unoq-modem-chat APN` using an absolute script path and your
+carrier APN. The helper requires a ready SIM before dialing. A locked
+SIM must be unlocked through the modem's supported procedure first.
