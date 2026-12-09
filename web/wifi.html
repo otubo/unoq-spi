@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#12272b"><title>Configurar Wi-Fi · EDUARDUINO</title>
+<style>
+*{box-sizing:border-box}html{font:17px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",sans-serif;background:#12272b;color:#edf4ee}body{margin:0}main{max-width:39rem;margin:auto;padding:2rem max(1.1rem,env(safe-area-inset-right)) max(2rem,env(safe-area-inset-bottom)) max(1.1rem,env(safe-area-inset-left))}a{color:#c6ebac}h1{font-size:clamp(2.4rem,9vw,4rem);line-height:1.04;letter-spacing:-.05em;margin:1.3rem 0}h2{font-size:1.15rem;margin:0}section,details.panel{background:#edf1e9;color:#152e2f;border-radius:16px;padding:1.1rem;margin:1rem 0}.row,summary{overflow-wrap:anywhere}button,input,select{font:inherit;min-height:44px;border-radius:9px}button{background:#b9ed91;border:0;color:#153426;padding:.55rem .9rem;cursor:pointer;margin:.25rem .4rem .25rem 0}button:disabled{opacity:.55}.row,.profile{border-top:1px solid #becdc3;padding:.7rem 0}.sub{color:#425b56;font-size:.92rem}label{display:block;margin:.7rem 0}input:not([type=checkbox]),select{display:block;width:100%;margin-top:.25rem;padding:.45rem;border:1px solid #83998f;background:white;color:#182b28}input[type=checkbox]{min-height:0}summary{cursor:pointer;padding:.6rem 0}#note{min-height:1.5rem}dialog{border:0;border-radius:16px;padding:1.2rem;width:min(92vw,26rem);max-height:85vh;overflow:auto;color:#14282a}dialog::backdrop{background:#12272bbd}button:focus-visible,summary:focus-visible{outline:3px solid #217885}form{margin:0}
+</style>
+<main><a href="/">← Conexão USB</a><h1>Wi-Fi da placa</h1>
+<p id="status" role="status">Consultando…</p><p id="note" role="status"></p>
+<section><h2>Conexão</h2><p id="details"></p><button id="disconnect" hidden>Desconectar</button><button id="radio" disabled>Rádio Wi-Fi</button></section>
+<section><h2>Redes próximas</h2><button id="scan">Buscar redes</button><div id="networks"></div><button id="hidden">Adicionar rede oculta</button></section>
+<section><h2>Redes salvas</h2><div id="saved"></div></section>
+<dialog id="join"><form id="joinform"><h2>Conectar à rede</h2><label>Nome da rede<input id="ssid" required autocapitalize="none" spellcheck="false"></label><label>Segurança<select id="security"><option value="wpa-psk">WPA / WPA2 Pessoal</option><option value="sae">WPA3 Pessoal</option><option value="open">Aberta</option></select></label><label id="pwlabel">Senha<input id="password" type="password" autocomplete="off"></label><label><input type="checkbox" id="autojoin" checked> Conectar automaticamente</label><p role="status" id="joinnote"></p><button>Conectar</button><button type="button" id="cancel">Cancelar</button></form></dialog>
+</main><script>
+"use strict";
+const $=id=>document.getElementById(id);
+let info=null,busy=false,isHidden=false;
+const types={open:"Aberta","wpa-psk":"WPA/WPA2",sae:"WPA3",enterprise:"Empresarial",other:"Segurança especial"};
+function el(tag,text){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;return e}
+function button(label,fn){const b=el("button",label);b.type="button";b.onclick=fn;return b}
+function field(form,title,value){const l=el("label",title),i=el("input");i.value=value;i.autocapitalize="none";l.append(i);form.append(l);return i}
+async function request(data){
+ const opts={cache:"no-store",headers:{"X-UNOQ-Action":"wifi"}};
+ if(data){opts.method="POST";opts.headers["Content-Type"]="application/json";opts.body=JSON.stringify(data)}
+ const r=await fetch("/api/wifi",opts),j=await r.json();if(!r.ok)throw Error(j.message||"Falha na consulta.");return j;
+}
+function render(){
+ $("status").textContent=info.connected?"Conectado a "+info.ssid:info.radio?"Wi-Fi desconectado":"Wi-Fi desligado";
+ $("details").textContent=info.connected?["IPv4: "+(info.addresses.join(", ")||"pendente"),"DNS: "+(info.dns.join(", ")||"pendente")].join(" · "):"O painel continua acessível pelo cabo USB-C.";
+ $("radio").disabled=false;$("radio").textContent=info.radio?"Desligar Wi-Fi":"Ligar Wi-Fi";$("disconnect").hidden=!info.connected;
+ $("scan").disabled=$("hidden").disabled=!info.radio;
+ $("networks").replaceChildren();$("saved").replaceChildren();
+ for(const n of info.networks){const row=el("div");row.className="row";row.append(el("strong",n.ssid));const desc=el("p",types[n.security]+" · Sinal "+n.signal+"%");desc.className="sub";row.append(desc);
+ const matching=info.saved.filter(p=>p.ssid===n.ssid && p.security===n.security);
+ const p=matching.find(p=>p.active)||matching[0];
+ if(p?.active)row.append(el("span","Conectada"));else if(p)row.append(button("Conectar",()=>act({action:"connect",id:p.id})));else if(["open","wpa-psk","sae"].includes(n.security))row.append(button("Conectar",()=>openJoin(n)));else row.append(el("span","Requer perfil pré-configurado."));$("networks").append(row)}
+ if(!info.networks.length)$("networks").append(el("p","Nenhuma rede encontrada."));
+ for(const p of info.saved){const box=el("details");box.className="profile";box.append(el("summary",p.name+(p.active?" · conectada":"")));
+ box.append(button("Conectar",()=>act({action:"connect",id:p.id})));
+ const l=el("label"),a=el("input");a.type="checkbox";a.checked=p.auto;a.onchange=()=>act({action:"auto",id:p.id,enabled:a.checked});l.append(a," Conectar automaticamente");box.append(l);
+ if(["auto","manual"].includes(p.method)){const f=el("form"),sel=el("select"),lab=el("label","IPv4");for(const [v,t] of [["auto","Automático (DHCP)"],["manual","Manual"]]){const o=el("option",t);o.value=v;sel.append(o)}sel.value=p.method;lab.append(sel);f.append(lab);
+ const addr=field(f,"Endereço IPv4 com prefixo",p.address),gw=field(f,"Gateway",p.gateway),dns=field(f,"DNS (separe por vírgula)",p.dns);
+ const toggle=()=>{addr.disabled=gw.disabled=sel.value==="auto"};sel.onchange=toggle;toggle();f.append(el("button","Salvar IPv4 e DNS"));f.onsubmit=e=>{e.preventDefault();act({action:"ipv4",id:p.id,method:sel.value,address:addr.value,gateway:gw.value,dns:dns.value},"Salvo. Reconecte para aplicar.")};box.append(f)}
+ box.append(button("Esquecer rede",()=>{if(confirm("Remover o perfil "+p.name+" e sua senha salva?"))act({action:"forget",id:p.id})}));$("saved").append(box)}
+ if(!info.saved.length)$("saved").append(el("p","Nenhuma rede salva."));
+}
+async function refresh(){info=await request();render()}
+async function act(data,success){if(busy)return false;busy=true;$("note").textContent="Aplicando…";let ok=false;
+ try{await request(data);ok=true;$("note").textContent=success||"Operação concluída."}catch(e){$("note").textContent=e.message;$("joinnote").textContent=e.message}
+ try{await refresh()}catch(e){$("status").textContent=e.message}finally{busy=false}return ok}
+function openJoin(n){isHidden=!n;$("ssid").value=n?.ssid||"";$("ssid").readOnly=!isHidden;$("security").value=n?.security||"wpa-psk";$("security").disabled=!isHidden;$("security").onchange();$("password").value="";$("joinnote").textContent="";$("join").showModal()}
+$("security").onchange=()=>{$("pwlabel").hidden=$("security").value==="open";$("password").required=!$("pwlabel").hidden};
+$("joinform").onsubmit=async e=>{e.preventDefault();if(busy)return;const data={action:"join",ssid:$("ssid").value,security:$("security").value,password:$("password").value,hidden:isHidden,auto:$("autojoin").checked};$("joinnote").textContent="Conectando…";if(await act(data))$("join").close()};
+$("join").onclose=()=>{$("password").value=""};$("cancel").onclick=()=>$("join").close();
+$("scan").onclick=()=>act({action:"scan"});$("hidden").onclick=()=>openJoin(null);
+$("radio").onclick=()=>{if(info && (!info.radio||confirm("Desligar o Wi-Fi e interromper a internet do iPad?")))act({action:"radio",enabled:!info.radio})};
+$("disconnect").onclick=()=>{if(confirm("Desconectar a placa desta rede Wi-Fi?"))act({action:"disconnect"})};
+window.addEventListener("pageshow",()=>refresh().catch(e=>{$("status").textContent=e.message}));
+</script></html>

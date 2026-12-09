@@ -474,3 +474,16 @@ A separate socket-activation test served the page successfully. A
 read-only live check confirmed Wi-Fi, forwarding, USB routing rules,
 masquerade and DHCP on the board. Persistent installation and direct
 testing on iPad Safari remain pending.
+
+## Wi-Fi configuration page (pre-deployment)
+
+Added USB panel controls for NetworkManager station profiles. A fresh
+scan on the board succeeded. A read-only live inventory returned access
+points, profiles and connection details without requesting saved secrets.
+Local HTTP and simulated NetworkManager tests covered scan, radio,
+connect, disconnect, forget, autoconnect, IPv4 edits, rejected requests,
+and saving or discarding a temporary profile after activation.
+
+Tests did not switch or remove the board's live Wi-Fi connection. Safari
+on physical hardware and real association using the web form remain
+deployment acceptance checks. The panel was not installed or started.

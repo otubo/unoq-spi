@@ -223,10 +223,25 @@ USB client can apply the Wi-Fi setting.
 To deploy the panel on a configured board from this checkout:
 
     sudo install -d /usr/local/lib/unoq-upstream
-    sudo install -m 0644 web/index.html web/upstream.py /usr/local/lib/unoq-upstream/
+    sudo install -m 0644 web/index.html web/wifi.html web/upstream.py web/wifi.py /usr/local/lib/unoq-upstream/
     sudo install -m 0644 systemd/unoq-upstream.{service,socket} /etc/systemd/system/
     sudo systemctl daemon-reload
     sudo systemctl enable --now unoq-upstream.socket
 
 Open the USB gateway's numeric IPv4 address over HTTP in Safari. To
 stop serving the panel, disable and stop the socket and stop the service.
+
+### Board Wi-Fi settings
+
+Open **Configurar redes Wi-Fi** in the USB panel. Search for nearby
+networks, join an open or WPA/WPA2/WPA3 Personal network, enter a hidden
+SSID, reconnect or forget a saved station profile, toggle the radio or
+set autoconnect. Existing enterprise station profiles can be activated.
+IPv4 and DNS changes on a saved profile take effect on reconnection.
+The upstream selector and LTE placeholder are independent of this page.
+
+The board requires NetworkManager, nmcli and the Python GObject bindings
+for NM 1.0 (Debian packages python3-gi and gir1.2-nm-1.0). NetworkManager
+owns saved profiles. New credentials travel in the USB HTTP request and
+then over the local system bus. The API never returns a saved password.
+Use the USB panel when changing the network carrying management SSH.

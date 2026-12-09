@@ -5,10 +5,15 @@ import ipaddress
 import json
 import socket
 import subprocess
+import sys
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import wifi
+
+WIFI_PAGE = Path(__file__).with_name("wifi.html").read_bytes()
 PAGE = Path(__file__).with_name("index.html").read_bytes()
 IP = "/usr/sbin/ip"
 NFT = "/usr/sbin/nft"
@@ -83,6 +88,15 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/":
             return self.reply(200, PAGE, "text/html; charset=utf-8")
+        if self.path == "/wifi":
+            return self.reply(200, WIFI_PAGE, "text/html; charset=utf-8")
+        if self.path == "/api/wifi":
+            if not self.local_host() or self.headers.get("X-UNOQ-Action") != "wifi":
+                return self.reply(403, {})
+            try:
+                return self.reply(200, wifi.snapshot())
+            except (ValueError, OSError, wifi.GLib.Error):
+                return self.reply(503, {"message": "Não foi possível consultar o Wi-Fi."})
         if self.path != "/api/status":
             return self.reply(404, {})
         try:
@@ -90,14 +104,41 @@ class Handler(BaseHTTPRequestHandler):
         except (OSError, ValueError, IndexError, subprocess.SubprocessError):
             self.reply(503, {"message": "Não foi possível consultar a placa."})
 
-    def do_POST(self):
-        if self.path != "/api/upstream/wifi":
-            return self.reply(404, {})
+    def local_host(self):
         local = self.connection.getsockname()[0]
-        if (self.headers.get("Host") not in (local, local + ":80")
+        return self.headers.get("Host") in (local, local + ":80")
+
+    def wifi_change(self):
+        try:
+            length = int(self.headers.get("Content-Length", "0"))
+            if not 0 < length <= 4096 or self.headers.get_content_type() != "application/json":
+                return self.reply(400, {"message": "Solicitação inválida."})
+            self.connection.settimeout(8)
+            data = json.loads(self.rfile.read(length))
+            if not isinstance(data, dict):
+                raise ValueError()
+            with open("/run/lock/unoq-gateway.lock", "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                wifi.change(data)
+            return self.reply(200, {"message": "Configuração aplicada."})
+        except BlockingIOError:
+            return self.reply(409, {"message": "Outra operação está em andamento."})
+        except wifi.WifiError as error:
+            return self.reply(400, {"message": str(error)})
+        except (ValueError, UnicodeError):
+            return self.reply(400, {"message": "Dados inválidos."})
+        except (OSError, subprocess.SubprocessError, wifi.GLib.Error):
+            return self.reply(503, {"message": "O gerenciador Wi-Fi não concluiu a operação."})
+
+    def do_POST(self):
+        if self.path not in ("/api/upstream/wifi", "/api/wifi"):
+            return self.reply(404, {})
+        if (not self.local_host()
                 or self.headers.get("Origin") != "http://" + self.headers.get("Host", "")
                 or self.headers.get("X-UNOQ-Action") != "wifi"):
             return self.reply(403, {})
+        if self.path == "/api/wifi":
+            return self.wifi_change()
         try:
             code, message = enable_wifi()
         except (OSError, ValueError, IndexError, subprocess.SubprocessError):
