@@ -458,3 +458,19 @@ and host network restoration passed. Management SSH remained reachable.
 The device under test was the SPI/UART transport. SIM registration,
 operator authentication and performance on a cellular radio remain
 physical-hardware acceptance items.
+
+## USB upstream selector
+
+Added a mobile web panel and socket-activated backend for the board's
+existing USB IPv4 router. The Wi-Fi action verifies the preferred
+uplink and reconciles forwarding, router rules and DHCP under the lab
+gateway lock. LTE is displayed as unavailable.
+
+HTTP tests in a private network namespace passed for rendering,
+status, repeated Wi-Fi selection, missing uplink, lock contention,
+cross-origin protection and the absent LTE action. Forwarding and
+nftables were exercised in the namespace with a systemctl test double.
+A separate socket-activation test served the page successfully. A
+read-only live check confirmed Wi-Fi, forwarding, USB routing rules,
+masquerade and DHCP on the board. Persistent installation and direct
+testing on iPad Safari remain pending.

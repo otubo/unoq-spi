@@ -210,3 +210,23 @@ acceptance measurements are recorded in the engineering journal.
 Set UNOQ_APN when invoking the simulated bridge gateway to exercise the
 configurable AT/PPP helper and the virtual modem with the same test APN.
 The default lab chat profile remains available when this is unset.
+
+## USB upstream selector
+
+The mobile web panel uses the board's existing usb-ethernet, usb-dhcp
+and unoq-router units. Wi-Fi must already be associated and provide
+the preferred IPv4 default route. The Wi-Fi button restores forwarding,
+the configured router rules and DHCP as needed. LTE is reserved.
+The socket listens on TCP port 80 on usb0 only. A directly connected
+USB client can apply the Wi-Fi setting.
+
+To deploy the panel on a configured board from this checkout:
+
+    sudo install -d /usr/local/lib/unoq-upstream
+    sudo install -m 0644 web/index.html web/upstream.py /usr/local/lib/unoq-upstream/
+    sudo install -m 0644 systemd/unoq-upstream.{service,socket} /etc/systemd/system/
+    sudo systemctl daemon-reload
+    sudo systemctl enable --now unoq-upstream.socket
+
+Open the USB gateway's numeric IPv4 address over HTTP in Safari. To
+stop serving the panel, disable and stop the socket and stop the service.
