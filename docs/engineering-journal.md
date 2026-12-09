@@ -362,3 +362,16 @@ identical frame was replayed, a cached response advanced the sequence
 once, and repeated timeout or other I/O failures stopped the exchange.
 Board fault injection, active traffic crash recovery and runtime PM
 validation remain pending. The live SPI controller was left untouched.
+
+## v0.27 isolated routing and v0.28 network-plane regression
+
+Added a repeatable network fixture with private client and uplink
+namespaces, veth pairs, DHCP and DNS, forwarding and source NAT. The
+client uses the leased route and DNS options to locate a test HTTP
+server. The server verifies that the observed source is the translated
+gateway address. Two consecutive runs passed on the board without
+changing the host network, USB interface or services.
+
+The fixture uses veth for the uplink. The hardware PPP relay, USB
+reenumeration and full virtual LTE data path still need a lab run.
+The unprivileged session cannot open the host PPP device.
