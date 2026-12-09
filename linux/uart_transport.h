@@ -1,6 +1,7 @@
 #pragma once
 
 #include <stdint.h>
+#include <errno.h>
 #include <stdio.h>
 #include <string.h>
 #include <fcntl.h>
@@ -133,6 +134,8 @@ static int exchange(const uint8_t *data, size_t len,
         .bits_per_word = 8
     };
 
+    int ambiguous_retries = 0;
+
     for (int attempt = 0; attempt < 10; attempt++) {
 #ifdef UNOQ_UART_RDY
         tr.speed_hz = 24000000;
@@ -145,8 +148,22 @@ static int exchange(const uint8_t *data, size_t len,
         usleep(10000);
 #endif
 
-        if (ioctl(fd, SPI_IOC_MESSAGE(1), &tr) != N) {
-            perror("SPI transfer");
+        int transferred = ioctl(fd, SPI_IOC_MESSAGE(1), &tr);
+
+        if (transferred != N) {
+            if (transferred < 0 && (errno == ETIMEDOUT || errno == EINTR) &&
+                ambiguous_retries < 1 && attempt < 9) {
+                /* The MCU caches the response for an already-applied sequence.
+                 * Keep the original frame and wait for the next RDY edge. */
+                ambiguous_retries++;
+                retries++;
+                continue;
+            }
+
+            if (transferred < 0)
+                perror("SPI transfer");
+            else
+                fprintf(stderr, "Short SPI transfer: %d bytes\n", transferred);
             return -1;
         }
 

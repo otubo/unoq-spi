@@ -348,3 +348,17 @@ existing lab chat profile remains the default for gateway scripts.
 PTY tests using the real chat utility passed for two APNs, SIM READY,
 SIM PIN, SIM PUK and invalid APN inputs. Physical modem and SIM
 validation remain pending.
+
+## v0.24 bounded SPI retry
+
+The firmware caches its reply for the last applied UART sequence.
+The host can resubmit the identical SPI frame once after an
+ambiguous timeout or signal interruption. It still requires a fresh
+RDY edge in RDY mode and advances the sequence only after receiving
+a valid reply. Short transfers and other I/O failures remain fatal.
+
+Default and legacy builds passed. A mocked ioctl test verified an
+identical frame was replayed, a cached response advanced the sequence
+once, and repeated timeout or other I/O failures stopped the exchange.
+Board fault injection, active traffic crash recovery and runtime PM
+validation remain pending. The live SPI controller was left untouched.
